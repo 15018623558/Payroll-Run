@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>薪酬管理原型</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     :root{--page:#f5f7fb;--surface:#fff;--line:#edf0f5;--line-strong:#dfe4ec;--text:#3d4656;--muted:#8993a4;--primary:#176bff;--primary-soft:#eef4ff;--danger:#f05a5a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;color:var(--text)}*{box-sizing:border-box}body{margin:0;min-width:1180px;background:var(--page)}button,input,select,textarea{font:inherit}button{min-height:32px;padding:0 13px;border:1px solid var(--line-strong);border-radius:5px;color:var(--text);background:#fff;cursor:pointer}button:hover{border-color:#aec9ff;color:var(--primary)}button.primary{color:#fff;border-color:var(--primary);background:var(--primary)}button.primary:hover{color:#fff;background:#075ae8}button.danger{color:var(--danger)}[hidden]{display:none!important}
     .app{min-height:100vh;display:grid;grid-template-rows:48px 1fr}.topbar{position:fixed;z-index:15;top:0;right:0;left:0;display:flex;align-items:center;gap:12px;height:48px;padding:0 16px;border-bottom:1px solid var(--line);background:#fff;box-shadow:0 1px 4px rgba(30,42,62,.035)}.brand{width:76px;color:#3c4657;font-size:15px;font-weight:600;letter-spacing:.5px}.crumb{color:#8993a4}.spacer{flex:1}.user{color:#606b7b}.layout{display:grid;grid-template-columns:184px minmax(0,1fr);min-height:calc(100vh - 48px)}.sidebar{position:fixed;z-index:14;top:48px;bottom:0;left:0;width:184px;overflow-y:auto;padding:10px 8px;border-right:1px solid var(--line);background:#fff}.menu-group,.menu-item{display:flex;align-items:center;height:42px;padding:0 12px;border-radius:5px}.menu-group{color:#3f4959;font-weight:500}.menu-item{height:36px;margin:2px 0;padding-left:28px;color:#4f5b6d;cursor:pointer;white-space:nowrap}.menu-item.active{color:var(--primary);background:var(--primary-soft);font-weight:500}.content{grid-column:2;min-width:0;height:calc(100vh - 48px);overflow-y:auto;padding:52px 10px 20px}.page-name-bar{position:fixed;z-index:13;top:48px;right:0;left:184px;display:flex;align-items:center;height:42px;padding:0 16px;border-bottom:1px solid var(--line);background:#fff;box-shadow:0 2px 6px rgba(31,45,61,.05)}.page-name-home{color:#8993a4}.page-name-divider{width:1px;height:16px;margin:0 14px;background:var(--line-strong)}.page-name-current{color:#3f4959;font-weight:500}.tabs{position:relative;z-index:1;display:flex;align-items:center;height:38px;gap:26px;padding:0 14px;margin:0 0 12px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 2px 6px rgba(31,45,61,.05);font-weight:500}.tab{height:38px;display:flex;align-items:center;color:#566276;cursor:pointer}.tab.active{color:var(--primary);border-bottom:2px solid var(--primary)}.view{display:none}.view.active{display:block}
@@ -21,8 +22,20 @@
     .payroll-table th:nth-child(2) a,.payroll-table td:nth-child(2) a{color:inherit;text-decoration:none}.payroll-action-text{display:inline-block;width:auto;height:auto;margin-right:12px;padding:0;color:#667085;font-size:13px;line-height:28px}.payroll-action-text:hover{color:var(--primary);background:transparent}
     .adjustment-tabs{display:flex;align-items:center;height:44px;gap:28px;padding:0 16px;margin-bottom:12px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035);font-weight:500}.adjustment-tab{display:flex;align-items:center;height:44px;color:#566276;cursor:pointer}.adjustment-tab.active{color:var(--primary);border-bottom:2px solid var(--primary)}.adjustment-subview{display:none}.adjustment-subview.active{display:block}.batch-adjustment-page{display:grid;gap:12px}.batch-adjustment-panel{padding:24px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.batch-adjustment-title{margin:0 0 8px;color:#273142;font-size:16px;font-weight:600}.batch-adjustment-desc{margin:0 0 20px;color:#8993a4}.batch-upload{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:96px;padding:18px 20px;border:1px dashed #9dbcf5;border-radius:6px;background:#f7faff}.batch-upload-copy{display:grid;gap:6px}.batch-upload-copy strong{color:#3d4656;font-weight:500}.batch-upload-copy span{color:#8993a4;font-size:12px}.batch-upload-actions{display:flex;align-items:center;gap:10px;white-space:nowrap}.batch-upload-actions label{display:inline-flex;align-items:center;min-height:32px;padding:0 13px;border:1px solid var(--primary);border-radius:5px;color:#fff;background:var(--primary);cursor:pointer}.batch-upload-actions label:hover{background:#075ae8}.batch-upload input{display:none}.batch-file-name{color:#376fd1;font-size:12px}.batch-summary{display:flex;align-items:center;gap:24px;padding-bottom:16px;border-bottom:1px solid var(--line);color:#667085}.batch-summary b{color:#273142;font-size:16px;font-weight:600}.batch-table{width:100%;min-width:0;margin-top:16px}.batch-table th,.batch-table td{height:42px}.batch-table th:first-child,.batch-table td:first-child{width:72px}.batch-table th:last-child,.batch-table td:last-child{width:120px}.batch-empty{padding:38px 0;color:var(--muted);text-align:center}
     .adjustment-create-page{margin:0 -10px -10px;min-height:calc(100vh - 48px);padding:10px;background:#f5f7fb}.adjustment-create-head{display:flex;align-items:center;gap:12px;padding:14px 18px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.adjustment-create-head h1{margin:0;color:#273142;font-size:18px;font-weight:600}.adjustment-create-head .back{padding:0 4px;border:0;color:var(--primary);background:transparent}.adjustment-create-head .back:hover{background:var(--primary-soft)}.adjustment-create-form{display:grid;gap:12px;margin-top:12px;padding-bottom:72px}.adjustment-form-section{padding:0 24px 20px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.adjustment-form-section h2{margin:0 -24px 18px;padding:14px 24px 12px;border-bottom:1px solid var(--line);color:#273142;font-size:15px;font-weight:600;background:#fbfcfe}.adjustment-form-section h2.adjustment-section-heading{display:flex;align-items:center;justify-content:space-between}.adjustment-section-toggle{width:100%;display:flex;align-items:center;gap:8px;min-height:48px;padding:0;border:0;border-radius:0;color:#273142;background:transparent;text-align:left;font-weight:600}.adjustment-section-heading .adjustment-section-toggle{width:auto;flex:1}.adjustment-section-toggle:hover{border:0;color:#273142;background:transparent}.adjustment-section-toggle:before{content:'⌃';color:#273648;font-size:14px}.adjustment-section-settings{display:grid;width:28px;height:28px;place-items:center;padding:0;border:0;color:#7d8796;background:transparent;font-size:16px}.adjustment-section-settings:hover{border:0;color:var(--primary);background:var(--primary-soft)}.adjustment-form-section.collapsed{padding-bottom:0}.adjustment-form-section.collapsed h2{margin-bottom:0;border-bottom:0}.adjustment-form-section.collapsed .adjustment-section-body{display:none}.adjustment-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}.adjustment-form-grid .full{grid-column:1/-1}.adjustment-form-field{min-width:0}.adjustment-form-field .field-label{margin-bottom:7px}.adjustment-form-field input,.adjustment-form-field select,.adjustment-form-field textarea{min-height:34px}.adjustment-form-field textarea{min-height:86px}.adjustment-readonly{height:34px;display:flex;align-items:center;padding:0 10px;border:1px solid var(--line-strong);border-radius:5px;color:#7a8495;background:#f6f8fb}.adjustment-help{margin:-8px 0 14px;color:var(--muted);font-size:12px}.adjustment-flow-link{display:inline-flex;align-items:center;min-height:34px;padding:0 11px;border:1px solid #bcd3ff;border-radius:5px;color:var(--primary);background:#f5f8ff}.adjustment-performance-wrap{overflow:auto;border:1px solid var(--line);border-radius:5px}.adjustment-performance-table{width:100%;min-width:760px;border-collapse:collapse;table-layout:fixed}.adjustment-performance-table th,.adjustment-performance-table td{height:38px;padding:0 12px;border-bottom:1px solid var(--line);white-space:nowrap}.adjustment-performance-table th{color:#596579;background:#fafbfe;font-weight:500}.adjustment-performance-table td{color:#596579}.adjustment-performance-table tr:last-child td{border-bottom:0}.adjustment-performance-empty{padding:14px;color:var(--muted);text-align:center}.adjustment-subjects{display:none;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}.adjustment-subjects.show{display:block}.adjustment-subjects-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#3f4959;font-weight:600}.adjustment-subjects-title span{color:var(--muted);font-size:12px;font-weight:400}.adjustment-subject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px}.adjustment-upload-state{display:none;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:6px 10px;border:1px solid #dce8ff;border-radius:5px;color:#285dbd;background:#f7faff}.adjustment-upload-state.show{display:flex}.adjustment-upload-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adjustment-upload-actions{display:flex;flex:0 0 auto;gap:4px}.adjustment-upload-actions button{min-height:26px;padding:0 7px;border:0;color:var(--primary);background:transparent}.adjustment-upload-actions button:hover{background:var(--primary-soft)}.adjustment-create-actions{position:fixed;z-index:8;right:0;bottom:0;left:184px;display:flex;justify-content:center;gap:8px;padding:12px 24px;border-top:1px solid var(--line);background:rgba(255,255,255,.96);box-shadow:0 -2px 8px rgba(31,45,61,.06)}.adjustment-create-message{display:none;align-items:center;margin-right:auto;color:#22a06b}.adjustment-create-message.show{display:flex}.adjustment-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 2px #fff0f0!important}@media(max-width:900px){.adjustment-form-grid,.adjustment-subject-grid{grid-template-columns:1fr}.adjustment-form-grid .full{grid-column:auto}.adjustment-create-actions{left:0}}
+    /* 单人调薪列表与批量调薪列表保持一致的行距和文字节奏 */
+    #adjustment .adjustment-subview[data-adjustment-view="single"] .table-box th,
+    #adjustment .adjustment-subview[data-adjustment-view="single"] .table-box td{height:52px;padding:0 12px;vertical-align:middle}
+    #adjustment .adjustment-subview[data-adjustment-view="single"] .table-box th{height:42px}
+    #adjustment .adjustment-subview[data-adjustment-view="single"] .table-box td:nth-child(2),
+    #adjustment .adjustment-subview[data-adjustment-view="single"] .table-box td:nth-child(12){white-space:normal;line-height:1.45}
     /* 调薪申请分组与发薪方案审批保持紧凑的分组节奏 */
     .adjustment-create-form{gap:10px}.adjustment-form-section{padding:0 16px 18px}.adjustment-form-section h2{margin:0 -16px 16px;padding:0 16px}.adjustment-section-toggle{min-height:46px}.adjustment-form-grid{gap:14px 20px}.adjustment-form-field input,.adjustment-form-field select{min-height:32px}.adjustment-form-field textarea{min-height:74px}.adjustment-form-section#adjustmentSalarySection h2{display:flex;align-items:center}.adjustment-form-section#adjustmentSalarySection .adjustment-section-toggle{width:auto;flex:0 0 auto}.adjustment-section-title-meta{margin-left:8px;color:#176bff;font-size:12px;font-weight:400}.adjustment-change-label{display:inline-flex;align-items:center;min-height:20px;margin-left:7px;padding:0 6px;border:1px solid #9fc0ff;border-radius:3px;color:#176bff;background:#eef4ff;font-size:11px;font-weight:500;line-height:1}.adjustment-change-field input,.adjustment-change-field select{border-color:#8cb6ff;background:#f7faff;box-shadow:0 0 0 2px #eef4ff}.adjustment-change-field input:focus,.adjustment-change-field select:focus{border-color:#176bff;box-shadow:0 0 0 2px #dce9ff}.adjustment-change-field .field-label{color:#273f68}
+  </style>
+  <style>
+    .payroll-activity{color:var(--text)}.payroll-activity-filter{padding:16px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-activity-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;align-items:end}.payroll-activity-filter-grid label{min-width:0}.payroll-activity-filter-grid .field-label{margin-bottom:6px;white-space:nowrap}.payroll-activity-filter-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;align-items:end}.payroll-activity-toolbar{display:flex;align-items:center;gap:8px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-bottom:0;border-radius:7px 7px 0 0;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-activity-table-box{overflow:auto;border:1px solid var(--line);border-radius:0 0 7px 7px;box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-activity-table{width:100%;min-width:1690px;table-layout:fixed}.payroll-activity-table th,.payroll-activity-table td{height:64px;padding:0 16px;border-bottom:1px solid var(--line)}.payroll-activity-table th{height:42px}.payroll-activity-table th:nth-child(1),.payroll-activity-table td:nth-child(1){width:285px}.payroll-activity-table th:nth-child(2),.payroll-activity-table td:nth-child(2){width:220px}.payroll-activity-table th:nth-child(3),.payroll-activity-table td:nth-child(3){width:130px}.payroll-activity-table th:nth-child(4),.payroll-activity-table td:nth-child(4){width:250px}.payroll-activity-table th:nth-child(5),.payroll-activity-table td:nth-child(5){width:150px}.payroll-activity-table th:nth-child(6),.payroll-activity-table td:nth-child(6){width:170px}.payroll-activity-table th:nth-child(7),.payroll-activity-table td:nth-child(7){width:170px}.payroll-activity-table th:nth-child(8),.payroll-activity-table td:nth-child(8){width:130px}.payroll-activity-table th:nth-child(9),.payroll-activity-table td:nth-child(9){position:sticky;right:0;z-index:2;width:110px;background:#fff;box-shadow:-8px 0 9px -9px rgba(42,57,80,.45)}.payroll-activity-table th:nth-child(9){z-index:3;background:#fafbfe}.payroll-activity-table tbody tr:hover td:nth-child(9){background:#fbfcff}.payroll-activity-title{min-height:26px;padding:0;border:0;color:var(--primary);font-weight:500;background:transparent}.payroll-activity-title:hover{border:0;color:#075ae8;background:var(--primary-soft)}.payroll-activity-actions{display:flex;align-items:center;gap:4px}.payroll-activity-action{display:inline-grid;width:30px;height:30px;min-height:30px;place-items:center;padding:0;border:0;border-radius:4px;color:var(--primary);background:transparent}.payroll-activity-action:hover{border:0;color:#075ae8;background:var(--primary-soft)}.payroll-activity-action.danger{color:var(--danger)}.payroll-activity-action.danger:hover{color:#d94242;background:#fff0f0}.payroll-activity-action svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}.payroll-activity .pagination{border-radius:0 0 7px 7px}@media(max-width:900px){.payroll-activity-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  </style>
+  <style>
+    .payroll-release{color:var(--text)}.payroll-release-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}.payroll-release-back{min-height:30px;padding:0 8px;border:0;color:var(--primary);background:transparent}.payroll-release-back:hover{border:0;background:var(--primary-soft)}.payroll-release-title{margin:0;color:#273142;font-size:22px;font-weight:600}.payroll-release-flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;margin-bottom:14px;padding:18px 22px;border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-release-step{position:relative;display:flex;align-items:center;gap:10px;color:#657184;font-size:15px;font-weight:500}.payroll-release-step:not(:last-child):after{content:'';height:1px;flex:1;margin:0 12px;background:#2c9bff}.payroll-release-step.done{color:#2b9e78}.payroll-release-step.current{color:#273142}.payroll-release-step-mark{display:grid;width:28px;height:28px;flex:0 0 28px;place-items:center;border:2px solid #2c9bff;border-radius:50%;color:#2c9bff;background:#fff;font-size:15px}.payroll-release-step.current .payroll-release-step-mark{color:#fff;background:#2c9bff}.payroll-release-cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:12px;padding:10px 0;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-release-card{position:relative;display:grid;justify-items:center;gap:5px;min-height:58px;padding:3px 12px;border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:#697587;cursor:pointer}.payroll-release-card:last-child{border-right:0}.payroll-release-card:hover{border-right-color:var(--line);background:#fbfcff}.payroll-release-card.active{color:var(--primary);font-weight:600}.payroll-release-card.active:after{content:'';position:absolute;right:50%;bottom:-10px;width:40px;height:2px;transform:translateX(50%);background:var(--primary)}.payroll-release-card-count{font-size:20px;line-height:1.1}.payroll-release-card-label{font-size:13px}.payroll-release-notice{display:flex;align-items:center;gap:8px;margin-bottom:12px;padding:12px 14px;border:1px solid #cfe5ff;border-radius:5px;color:#4b6f99;background:#f5faff}.payroll-release-filter{padding:16px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-release-filter-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 20px;align-items:end}.payroll-release-filter-grid.fields-2{grid-template-columns:repeat(5,minmax(0,1fr))}.payroll-release-filter-grid label{min-width:0}.payroll-release-filter-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}.payroll-release-filter-grid.fields-2 .payroll-release-filter-actions{grid-column:5;justify-self:end;align-self:end}.payroll-release-toolbar{display:flex;justify-content:flex-end;gap:8px;margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-bottom:0;border-radius:7px 7px 0 0;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-release-table-box{overflow:auto;border:1px solid var(--line);box-shadow:0 1px 4px rgba(31,45,61,.035)}.payroll-release-table{width:100%;min-width:1580px;table-layout:fixed}.payroll-release-table th,.payroll-release-table td{height:48px;padding:0 12px}.payroll-release-table th{height:42px}.payroll-release-table th:nth-child(1),.payroll-release-table td:nth-child(1){width:54px;text-align:center}.payroll-release-table th:nth-child(2),.payroll-release-table td:nth-child(2){width:155px}.payroll-release-table th:nth-child(3),.payroll-release-table td:nth-child(3){width:100px}.payroll-release-table th:nth-child(4),.payroll-release-table td:nth-child(4){width:110px}.payroll-release-table th:nth-child(5),.payroll-release-table td:nth-child(5){width:190px}.payroll-release-table th:nth-child(6),.payroll-release-table td:nth-child(6){width:110px}.payroll-release-table th:nth-child(7),.payroll-release-table td:nth-child(7){width:220px}.payroll-release-table th:nth-child(8),.payroll-release-table td:nth-child(8){width:120px}.payroll-release-table th:nth-child(9),.payroll-release-table td:nth-child(9){width:120px}.payroll-release-table th:nth-child(10),.payroll-release-table td:nth-child(10){position:sticky;right:0;z-index:2;width:140px;background:#fff;box-shadow:-8px 0 9px -9px rgba(42,57,80,.45)}.payroll-release-table th:nth-child(10){z-index:3;background:#fafbfe}.payroll-release-table tbody tr:hover td:nth-child(10){background:#fbfcff}.payroll-release-table th:first-child,.payroll-release-table td:first-child{position:sticky;left:0;z-index:2;background:#fff}.payroll-release-table th:first-child{z-index:3;background:#fafbfe}.payroll-release-table td:nth-child(2){color:#273142;font-weight:500}.payroll-release-table input[type="checkbox"]{width:15px;height:15px;margin:0;accent-color:var(--primary);vertical-align:middle;cursor:pointer}.payroll-release-action{min-height:28px;padding:0 5px;border:0;color:var(--primary);background:transparent}.payroll-release-action:hover{border:0;background:var(--primary-soft)}.payroll-release-action.danger{color:var(--danger)}.payroll-release-status.failed{color:#e55b5b;background:#fff0f0}.payroll-release-status.unpublished{color:#d88918;background:#fff7e8}.payroll-release-status.published{color:#22a06b;background:#ecfdf3}.payroll-release .pagination{border:1px solid var(--line);border-top:0;border-radius:0 0 7px 7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}@media(max-width:1100px){.payroll-release-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.payroll-release-filter-grid.fields-2 .payroll-release-filter-actions{grid-column:1/-1;justify-self:end}.payroll-release-flow{min-width:1000px}.payroll-release-cards{min-width:760px}}
   </style>
 <script>
 document.addEventListener('DOMContentLoaded',()=>{
@@ -92,7 +105,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 </head>
 <body>
 <div class="app"><header class="topbar"><div class="brand">OEHR</div><div class="crumb">薪酬管理 / 薪酬流程</div><div class="spacer"></div><span>🌐 简体中文</span><span class="user">陈南 ▾</span></header><div class="layout">
-<aside class="sidebar" aria-label="左侧菜单"><div class="menu-group">我的薪酬</div><div class="menu-item" data-view="salary">我的工资</div><div class="menu-group">薪酬档案</div><div class="menu-group">定调薪管理</div><div class="menu-item">定薪</div><div class="menu-item" data-view="adjustment">调薪</div><div class="menu-item">调薪模板</div><div class="menu-group">算发薪管理</div><div class="menu-item">浮动数据导入</div><div class="menu-item">线下数据比对</div><div class="menu-item">算薪活动</div><div class="menu-item active" data-view="payroll-process-management">发薪流程</div><div class="menu-item">薪酬申诉</div><div class="menu-group">薪酬配置</div><div class="menu-item">薪酬科目</div><div class="menu-item">发薪方案</div><div class="menu-item">薪酬公式</div><div class="menu-item">调薪配置</div></aside>
+<aside class="sidebar" aria-label="左侧菜单"><div class="menu-group">我的薪酬</div><div class="menu-item" data-view="salary">我的工资</div><div class="menu-group">薪酬档案</div><div class="menu-group">定调薪管理</div><div class="menu-item">定薪</div><div class="menu-item" data-view="adjustment">调薪</div><div class="menu-item">调薪模板</div><div class="menu-group">算发薪管理</div><div class="menu-item">浮动数据导入</div><div class="menu-item">线下数据比对</div><div class="menu-item" data-view="payroll-activity-management">算薪活动</div><div class="menu-item active" data-view="payroll-process-management">发薪流程</div><div class="menu-item">薪酬申诉</div><div class="menu-group">薪酬配置</div><div class="menu-item">薪酬科目</div><div class="menu-item">发薪方案</div><div class="menu-item">薪酬公式</div><div class="menu-item">调薪配置</div></aside>
 <main class="content"><div class="page-name-bar" aria-live="polite"><span class="page-name-home">首页</span><span class="page-name-divider" aria-hidden="true"></span><span class="page-name-current" id="pageName">发薪流程</span></div><div class="tabs"><span>首页</span><span class="tab" data-view="salary">我的工资</span><span class="tab" data-view="adjustment">调薪流程</span><span class="tab" data-view="approval">发薪方案审批</span><span class="tab active" data-view="payroll-process-management">发薪流程</span></div>
 <section class="view" id="adjustment"><div class="adjustment-tabs" role="tablist" aria-label="调薪方式"><span class="adjustment-tab active" role="tab" aria-selected="true" data-adjustment-tab="single">单人调薪</span><span class="adjustment-tab" role="tab" aria-selected="false" data-adjustment-tab="batch">批量调薪</span></div><div class="adjustment-subview active" data-adjustment-view="single"><div class="panel"><div class="filter-grid">
 <label><span class="field-label">员工</span><input id="employee" placeholder="请通过工号/姓名搜索"></label><label><span class="field-label">划分区域</span><select id="region"><option value="">请选择</option><option>德国区</option><option>捷克区</option><option>英国区</option><option>美西区</option></select></label><label><span class="field-label">审批状态</span><select id="status"><option value="">全部</option><option>审批中</option><option>通过</option><option>不通过</option><option>已驳回</option><option>已撤回</option><option>已作废</option></select></label><label><span class="field-label">调薪类型</span><select id="adjustmentType"><option value="">请选择</option><option>窗口期调薪</option><option>非窗口期调薪</option></select></label><label><span class="field-label">调薪原因</span><select id="reason"><option value="">请选择</option><option>绩效调薪</option><option>转正调薪</option><option>薪资普调</option><option>入职定薪</option><option>调岗调薪</option><option>晋升调薪</option><option>系统初始化</option></select></label><label><span class="field-label">调薪生效日期</span><input id="effectiveDate" type="date"></label><label><span class="field-label">创建人</span><input id="creator" placeholder="请输入创建人"></label><label><span class="field-label">创建日期</span><input id="createdDate" type="date"></label><div class="filter-actions"><button class="primary" id="search">查询</button><button id="reset">重置</button></div>
@@ -101,6 +114,9 @@ document.addEventListener('DOMContentLoaded',()=>{
 <section class="view" id="salary" aria-label="我的工资"><div class="salary-page"><div class="salary-body"><section class="salary-overview"><span class="salary-doc-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 5h18l7 7v28a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z"/><path d="M31 5v8h7"/><path d="M17 20h14M17 26h14"/><path d="M17 34l3 3 6-7"/></svg></span><div class="salary-summary"><div><p class="salary-summary-label">年度实发合计</p><p class="salary-summary-total" id="salaryTotal">52,300.00</p></div><p class="salary-greeting">感谢您的努力工作，辛苦啦！</p></div><label class="salary-year"><select id="salaryYear" aria-label="选择年份"></select></label></section><div class="salary-workspace"><nav class="salary-periods" id="salaryPeriods" aria-label="发薪期间"></nav><section class="salary-detail" aria-label="薪酬科目明细"><div class="salary-items" id="salaryItems"></div></section></div></div><div class="salary-confirm-bar"><button class="salary-confirm-button" id="salaryConfirm" type="button">确认无误</button></div></div></section>
 <section class="view" id="approval" aria-label="发薪方案审批详情"><div class="approval-page"><section class="approval-summary"><div class="approval-avatar">薪</div><div class="approval-summary-main"><div class="approval-title-row"><h1 class="approval-title">2026年7月发薪方案审批</h1><span class="approval-status">审批中</span></div><div class="approval-meta"><span>▣ 审批编号：P202611190001</span><span>♙ 发起人：王雪红（zt23884）</span><span>◷ 发起日期：2026/11/19</span></div></div><div class="spacer"></div><button id="viewApprovalFlow">◉ 查看流程图</button></section><div class="approval-workspace"><main class="approval-form"><section class="approval-section"><header class="approval-section-head">发起信息</header><div class="approval-section-body"><div class="approval-field"><span class="approval-field-label">发起人姓名</span><div class="approval-readonly">王雪红</div></div><div class="approval-field"><span class="approval-field-label">发起人工号</span><div class="approval-readonly">zt23884</div></div></div></section><section class="approval-section approval-payroll-info"><header class="approval-section-head">发薪信息</header><div class="approval-section-body"><div class="approval-field"><span class="approval-field-label">计薪周期</span><div class="approval-readonly">2026/07/01 — 2026/07/31</div></div><div class="approval-field"><span class="approval-field-label">计薪货币</span><div class="approval-readonly">人民币（CNY）</div></div><div class="approval-field"><span class="approval-field-label">发薪总额</span><div class="approval-readonly">¥ 65,200.05</div></div><div class="approval-field"><span class="approval-field-label">发薪人数</span><div class="approval-readonly">326 人</div></div><div class="approval-field"><span class="approval-field-label">发薪方案</span><div class="approval-readonly">2026 年度标准薪酬方案</div></div><div class="approval-field"><span class="approval-field-label">发薪日期</span><div class="approval-readonly">2026/08/05</div></div><div class="approval-field full"><span class="approval-field-label">薪酬明细表</span><div><span class="approval-file"><span class="approval-file-icon">XLS</span>2026年7月薪酬明细表.xlsx</span></div></div></div></section><section class="approval-section"><header class="approval-section-head">附件与备注</header><div class="approval-section-body"><div class="approval-field full"><span class="approval-field-label">附件列表</span><div><span class="approval-file"><span class="approval-file-icon">XLS</span>2026年7月薪酬明细表.xlsx</span></div></div><div class="approval-field full"><span class="approval-field-label">备注</span><div class="approval-readonly">暂无备注</div></div></div></section></main><aside class="approval-record" aria-label="审批记录"><header class="approval-record-head"><span class="approval-record-icon">✓</span>审批记录</header><div class="approval-timeline"><div class="approval-node"><span class="approval-node-dot"></span><div class="approval-node-title"><span>发起人</span><span class="approval-node-time">2026/11/19 09:51</span></div><div class="approval-node-person"><span class="approval-node-avatar">王</span><span>王雪红（zt23884）</span></div><div class="approval-node-note success">提交</div></div><div class="approval-node"><span class="approval-node-dot"></span><div class="approval-node-title"><span>双线节点</span><span class="approval-node-time">2026/11/19 09:51</span></div><div class="approval-node-note">自动完成，原因：审批人为发起人，自动跳过</div></div><div class="approval-node"><span class="approval-node-dot"></span><div class="approval-node-title"><span>直接上级</span><span class="approval-node-time">2026/11/19 10:59</span></div><div class="approval-node-person"><span class="approval-node-avatar">许</span><span>许大庆（zt22650）</span></div><div class="approval-node-note success">同意：薪酬明细已确认</div></div><div class="approval-node current"><span class="approval-node-dot"></span><div class="approval-node-title"><span>薪酬负责人</span><span class="approval-node-time">处理中</span></div><div class="approval-node-person"><span class="approval-node-avatar">陈</span><span>陈南</span></div><div class="approval-node-note">等待审批</div></div></div></aside></div></div></section>
 <section class="view payroll-process" id="payroll-process-management" aria-label="发薪流程管理"><div class="payroll-filter"><div class="payroll-filter-grid"><label><span class="field-label">发薪方案</span><select id="payrollPlan"><option value="">请选择</option><option>FBU捷克发薪方案</option><option>HRAS英国发薪方案</option><option>HQU美西发薪方案</option></select></label><label><span class="field-label">发薪活动</span><select id="payrollActivity"><option value="">请选择</option><option>2026年7月发薪活动</option><option>2026年8月发薪活动</option><option>2026年9月发薪活动</option></select></label><label><span class="field-label">划分区域</span><select id="payrollRegion"><option value="">请选择</option><option>捷克区</option><option>英国区</option><option>美西区</option><option>德国区</option></select></label><label><span class="field-label">发薪计算周期时间</span><div class="payroll-date-range"><input id="payrollStart" type="date" aria-label="开始日期"><span>~</span><input id="payrollEnd" type="date" aria-label="结束日期"></div></label><label><span class="field-label">计薪月份</span><input id="payrollMonth" type="month" aria-label="计薪月份"></label><label><span class="field-label">审批状态</span><select id="payrollStatus"><option value="">请选择</option><option>审批中</option><option>已撤回</option><option>已驳回</option><option>已完成</option></select></label><div class="payroll-filter-actions"><button class="primary" id="payrollSearch">查询</button><button id="payrollReset">重置</button></div></div></div><div class="payroll-toolbar"><div class="spacer"></div><button>导出</button><button>导出设置</button></div><div class="payroll-table-box"><table class="payroll-table"><thead><tr><th>序号</th><th>标题</th><th>发薪活动</th><th>发薪方案</th><th>划分区域</th><th>发薪计算周期时间</th><th>计薪月份</th><th>审批状态</th><th>当前处理人</th><th>创建人</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="payrollRows"></tbody></table></div></section>
+<section class="view payroll-activity" id="payroll-activity-management" aria-label="发薪活动管理"><div class="payroll-activity-filter"><div class="payroll-activity-filter-grid"><label><span class="field-label">发薪方案</span><input id="activityPlan" placeholder="请输入"></label><label><span class="field-label">发薪活动</span><input id="activityName" placeholder="请输入"></label><label><span class="field-label">划分区域</span><select id="activityRegion"><option value="">请选择</option><option>捷克区</option><option>英国区</option><option>美西区</option><option>德国区</option><option>美东区</option></select></label><label><span class="field-label">发薪计算周期时间</span><div class="payroll-date-range"><input id="activityStart" type="date" aria-label="发薪计算开始日期"><span>~</span><input id="activityEnd" type="date" aria-label="发薪计算结束日期"></div></label><label><span class="field-label">计薪所属月份</span><input id="activityMonth" type="month" aria-label="计薪所属月份"></label><label><span class="field-label">审批状态</span><select id="activityStatus"><option value="" selected>全部</option><option>未提交</option><option>审批中</option><option>已驳回</option><option>已撤回</option><option>已完成审批</option></select></label><div class="payroll-activity-filter-actions"><button class="primary" id="activitySearch">查询</button><button id="activityReset">重置</button></div></div></div><div class="payroll-activity-toolbar"><div class="spacer"></div><button class="primary" id="activityCreate">新增</button><button>导出</button><button>导出设置</button></div><div class="payroll-activity-table-box"><table class="payroll-activity-table"><thead><tr><th>发薪活动</th><th>发薪方案</th><th>划分区域</th><th>发薪计算周期时间</th><th>计薪所属月份</th><th>工资条发布人数</th><th>发薪周期</th><th>审批状态</th><th>操作</th></tr></thead><tbody id="activityRows"></tbody></table></div><div class="pagination"><span class="total" id="activityTotal"></span><button id="activityPrev" type="button">‹</button><span id="activityPages"></span><button id="activityNext" type="button">›</button><span>20 条/页</span><label>跳至 <input id="activityJump" style="width:56px" aria-label="跳转页码"> 页</label></div></section>
+<section class="view payroll-release" id="payroll-activity-release-management" aria-label="发薪活动发放详情"><div class="payroll-release-head"><button class="payroll-release-back" id="payrollReleaseBack" type="button">‹ 返回发薪活动</button><h1 class="payroll-release-title" id="payrollReleaseTitle">捷克区 2026/04/01 - 2026/04/30 发薪活动</h1></div><div class="payroll-release-flow" aria-label="发薪流程"><div class="payroll-release-step done"><span class="payroll-release-step-mark">✓</span><span>人员核对</span></div><div class="payroll-release-step done"><span class="payroll-release-step-mark">✓</span><span>计算</span></div><div class="payroll-release-step done"><span class="payroll-release-step-mark">✓</span><span>差异分析</span></div><div class="payroll-release-step done"><span class="payroll-release-step-mark">✓</span><span>审核</span></div><div class="payroll-release-step current"><span class="payroll-release-step-mark">5</span><span>发放</span></div></div><div class="payroll-release-cards" id="payrollReleaseCards"></div><div class="payroll-release-notice"><span>ⓘ</span><span>当前页面展示工资条发布数据，列表操作会根据发布状态动态变化。</span></div><div class="payroll-release-filter" id="payrollReleaseFilter"></div><div class="payroll-release-toolbar" id="payrollReleaseToolbar"></div><div class="payroll-release-table-box"><table class="payroll-release-table"><thead><tr><th><input type="checkbox" data-release-select-all aria-label="选择全部人员"></th><th>员工</th><th>工号</th><th>人员状态</th><th>部门</th><th>发布状态</th><th>邮箱</th><th>查看状态</th><th>确认状态</th><th>操作</th></tr></thead><tbody id="payrollReleaseRows"></tbody></table></div><div class="pagination"><span class="total" id="payrollReleaseTotal"></span><button id="payrollReleasePrev" type="button">‹</button><span id="payrollReleasePages"></span><button id="payrollReleaseNext" type="button">›</button><span>20 条/页</span></div></section>
+<div class="payroll-preview-mask" id="payrollPreviewMask" hidden></div><aside class="payroll-preview-drawer" id="payrollPreviewDrawer" aria-label="工资条预览" aria-hidden="true" hidden><header class="payroll-preview-head"><h2>工资条预览</h2><button class="close" id="payrollPreviewClose" type="button" aria-label="关闭工资条预览">×</button></header><div class="payroll-preview-body"><section class="payroll-preview-section"><h3>员工信息</h3><div class="payroll-preview-employee-grid" id="payrollPreviewEmployee"></div></section><section class="payroll-preview-section"><h3>薪酬科目</h3><div class="payroll-preview-salary-grid" id="payrollPreviewSalary"></div></section></div><footer class="payroll-preview-foot"><button class="primary" id="payrollPreviewDone" type="button">关闭</button></footer></aside>
 </main></div></div>
 <template id="createTemplate"><div class="modal-mask"><section class="modal"><header class="modal-head">新增调薪申请<button class="close" data-close>×</button></header><div class="modal-body"><h3 class="form-title">基本信息</h3><div class="form-grid create-form-grid"><label><span class="field-label required">员工</span><input data-required placeholder="请通过工号/姓名搜索"></label><label><span class="field-label">入职日期</span><div class="input-static">选择员工后自动带出</div></label><label><span class="field-label required">调薪类型</span><select data-required><option value="">请选择</option><option>窗口期调薪</option><option>非窗口期调薪</option></select></label><label><span class="field-label required">调薪原因</span><select data-required><option value="">请选择</option><option>绩效调薪</option><option>转正调薪</option><option>薪资普调</option><option>入职定薪</option><option>调岗调薪</option></select></label><label class="span-2"><span class="field-label">备注</span><textarea maxlength="1000" placeholder="请输入"></textarea></label></div><h3 class="form-title">人才盘点结果</h3><div class="form-grid create-form-grid"><label><span class="field-label">人才盘点九宫格结果</span><select><option>请选择</option><option>高潜人才</option><option>核心人才</option></select></label></div><h3 class="form-title">调薪后薪酬信息</h3><div class="form-grid create-form-grid"><label><span class="field-label required">生效日期</span><input data-required type="date"></label><label><span class="field-label required">薪酬制度</span><select data-required><option value="">请选择</option><option>时薪制</option><option>月薪制</option><option>年薪制</option></select></label><label><span class="field-label required">成本归属</span><select data-required><option value="">请选择</option><option>纵腾网络</option><option>FBU仓储事业部</option></select></label><label><span class="field-label required">币种</span><select data-required><option value="">请选择</option><option>人民币(CNY)</option><option>美元(USD)</option><option>瑞士法朗(CHF)</option></select></label><label><span class="field-label">附件</span><div class="upload"><span>⇧ 选择文件</span><input type="file"></div></label></div><p class="error" hidden>请补充所有必填字段。</p></div><footer class="modal-foot"><button data-close>取消</button><button class="primary" data-submit>确定</button></footer></section></div></template>
 <template id="importTemplate"><div class="modal-mask"><section class="modal"><header class="modal-head">批量导入<button class="close" data-close>×</button></header><div class="modal-body"><div class="form-grid"><label class="span-3"><span class="field-label required">批量导入申请文件</span><div class="upload"><span>⇧ 选择文件（仅支持 xls/xlsx 格式）</span><input type="file" accept=".xls,.xlsx"></div></label><label class="span-3"><span class="field-label">其他文件</span><div class="upload"><span>⇧ 选择文件</span><input type="file"></div></label></div></div><footer class="modal-foot"><button data-close>取消</button><button class="primary" data-close>确定</button></footer></section></div></template>
@@ -159,7 +175,7 @@ function applyPayrollSearch(){const plan=payrollPlan.value,activity=payrollActiv
 payrollSearch.onclick=applyPayrollSearch;payrollReset.onclick=()=>{document.querySelectorAll('.payroll-filter input,.payroll-filter select').forEach(x=>x.value='');payrollFiltered=[...payrollRecords];renderPayroll()};renderPayroll();setupApprovalDownload();
 document.querySelectorAll('[data-adjustment-tab]').forEach(tab=>tab.onclick=()=>{const target=tab.dataset.adjustmentTab;document.querySelectorAll('[data-adjustment-tab]').forEach(x=>{const active=x.dataset.adjustmentTab===target;x.classList.toggle('active',active);x.setAttribute('aria-selected',active)});document.querySelectorAll('[data-adjustment-view]').forEach(view=>view.classList.toggle('active',view.dataset.adjustmentView===target))});
 let batchFile='';const renderBatch=()=>{batchRows.innerHTML=batchFile?`<tr><td>1</td><td>${batchFile}</td><td><span class="status progress">待提交</span></td><td>文件已上传，等待提交调薪申请</td><td><button class="small danger" type="button" id="batchRemove">移除</button></td></tr>`:'<tr><td colspan="5" class="batch-empty">暂无导入记录</td></tr>';batchRecordCount.textContent=batchFile?'1 条':'0 条';batchPreviewStatus.textContent=batchFile?'文件校验通过，可提交申请':'请先上传调薪申请文件';batchRows.querySelector('#batchRemove')?.addEventListener('click',()=>{batchFile='';batchFileInput.value='';batchFileName.textContent='尚未选择文件';renderBatch()})};batchFileInput.onchange=()=>{batchFile=batchFileInput.files[0]?.name||'';batchFileName.textContent=batchFile||'尚未选择文件';renderBatch()};batchClear.onclick=()=>{batchFile='';batchFileInput.value='';batchFileName.textContent='尚未选择文件';renderBatch()};batchSubmit.onclick=()=>{if(!batchFile){batchPreviewStatus.textContent='请先上传调薪申请文件';return}batchPreviewStatus.textContent='调薪申请已提交，审批流程已创建';batchRows.querySelector('.status').textContent='已提交';batchRows.querySelector('.status').className='status done'};batchTemplateDownload.onclick=()=>{const blob=new Blob(['员工姓名,工号,调薪类型,调薪原因,生效日期,薪酬制度,成本归属,币种\n谭小花,zt9219538,窗口期调薪,绩效调薪,2026/09/01,年薪制,德国区,人民币(CNY)'],{type:'text/csv;charset=utf-8'});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='批量调薪申请模板.csv';link.click();URL.revokeObjectURL(link.href)};renderBatch();
-const pageNames={salary:'我的工资',adjustment:'调薪流程',approval:'发薪方案审批','payroll-process-management':'发薪流程'};document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>{const n=el.dataset.view,content=document.querySelector('.content');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===n));document.querySelectorAll('.tab,.menu-item[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===n));document.querySelector('#pageName').textContent=pageNames[n]||n;if(content)content.scrollTop=0});const initialView=new URLSearchParams(location.search).get('view')||'payroll-process-management';document.querySelector(`[data-view="${initialView}"]`)?.click();document.querySelectorAll('[data-modal]').forEach(b=>b.onclick=()=>openModal(b.dataset.modal));search.onclick=applySearch;reset.onclick=()=>{document.querySelectorAll('.filter-grid select').forEach(x=>x.value='');employee.value='';filtered=[...allRecords];page=1;render()};prev.onclick=()=>{if(page>1){page--;render()}};next.onclick=()=>{if(page<Math.ceil(filtered.length/5)){page++;render()}};importToggle.textContent='批量导入调薪申请 ▾';importToggle.onclick=()=>importMenu.hidden=!importMenu.hidden;document.querySelector('[data-modal="import"]').onclick=()=>{importMenu.hidden=true;openModal('import')};viewApprovalFlow.onclick=()=>openModal('approvalFlow');salaryYear.onchange=()=>{wageYear=salaryYear.value;wageIndex=0;renderSalary()};render();renderSalary();
+const pageNames={salary:'我的工资',adjustment:'调薪流程',approval:'发薪方案审批','payroll-process-management':'发薪流程','payroll-activity-management':'发薪活动','payroll-activity-release-management':'发薪活动 / 发放'};window.switchView=n=>{const content=document.querySelector('.content');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===n));document.querySelectorAll('.tab,.menu-item[data-view]').forEach(x=>x.classList.toggle('active',x.dataset.view===n));document.querySelector('#pageName').textContent=pageNames[n]||n;if(content)content.scrollTop=0};document.querySelectorAll('[data-view]').forEach(el=>el.onclick=()=>window.switchView(el.dataset.view));const initialView=new URLSearchParams(location.search).get('view')||'payroll-process-management';window.switchView(initialView);document.querySelectorAll('[data-modal]').forEach(b=>b.onclick=()=>openModal(b.dataset.modal));search.onclick=applySearch;reset.onclick=()=>{document.querySelectorAll('.filter-grid select').forEach(x=>x.value='');employee.value='';filtered=[...allRecords];page=1;render()};prev.onclick=()=>{if(page>1){page--;render()}};next.onclick=()=>{if(page<Math.ceil(filtered.length/5)){page++;render()}};importToggle.textContent='批量导入调薪申请 ▾';importToggle.onclick=()=>importMenu.hidden=!importMenu.hidden;document.querySelector('[data-modal="import"]').onclick=()=>{importMenu.hidden=true;openModal('import')};viewApprovalFlow.onclick=()=>openModal('approvalFlow');salaryYear.onchange=()=>{wageYear=salaryYear.value;wageIndex=0;renderSalary()};render();renderSalary();
 </script><script>
 const adjustmentStyle=document.createElement('style');adjustmentStyle.textContent='.adjustment-operation{position:sticky;right:0;z-index:3;min-width:120px;background:#fff;color:var(--primary)}.table-box th.adjustment-operation{z-index:4;background:#fafbfe}.table-box tbody tr:hover td.adjustment-operation{background:#fbfcff}.status.rejected{color:#e55b5b;background:#fff0f0}';document.head.append(adjustmentStyle);
 const effectiveDateField=document.getElementById('effectiveDate'),createdDateField=document.getElementById('createdDate');effectiveDateField.outerHTML='<div class="payroll-date-range adjustment-date-range"><input id="effectiveStart" type="date" aria-label="调薪生效开始日期"><span>~</span><input id="effectiveEnd" type="date" aria-label="调薪生效结束日期"></div>';createdDateField.outerHTML='<div class="payroll-date-range adjustment-date-range"><input id="createdStart" type="date" aria-label="创建开始日期"><span>~</span><input id="createdEnd" type="date" aria-label="创建结束日期"></div>';
@@ -205,4 +221,1222 @@ salaryConfirm.onclick=()=>{
 .salary-shared-empty{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:auto;border:1px solid #e2e8f0;border-radius:8px;background:#fff}
 .salary-shared-empty .salary-empty{width:100%;min-height:100%;padding:40px 24px}
 .salary-shared-empty .salary-empty-text{max-width:420px;line-height:1.7}
-</style></body></html>
+</style><style>
+.batch-adjustment-list{display:grid;gap:12px}.batch-filter-card{padding:16px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.batch-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 24px;align-items:end}.batch-filter-grid label{min-width:0}.batch-filter-grid .field-label{margin-bottom:6px;white-space:nowrap}.batch-filter-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}.batch-created-range{min-width:0}.batch-list-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid var(--line);border-bottom:0;border-radius:7px 7px 0 0;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.batch-list-toolbar-actions{display:flex;gap:8px}.batch-list-table-box{overflow:auto;border:1px solid var(--line);border-radius:0;box-shadow:0 1px 4px rgba(31,45,61,.035)}.batch-adjustment-table{width:100%;min-width:1180px;table-layout:fixed;border-collapse:collapse;background:#fff}.batch-adjustment-table th,.batch-adjustment-table td{height:52px;padding:0 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.batch-adjustment-table th{height:42px;color:#596579;background:#fafbfe;font-weight:500}.batch-adjustment-table td{color:#4d596c}.batch-adjustment-table tbody tr:hover{background:#fbfcff}.batch-adjustment-table th:nth-child(1),.batch-adjustment-table td:nth-child(1){width:58px}.batch-adjustment-table th:nth-child(2),.batch-adjustment-table td:nth-child(2){width:220px}.batch-adjustment-table th:nth-child(3),.batch-adjustment-table td:nth-child(3){width:100px}.batch-adjustment-table th:nth-child(4),.batch-adjustment-table td:nth-child(4){width:250px}.batch-adjustment-table th:nth-child(5),.batch-adjustment-table td:nth-child(5){width:68px}.batch-adjustment-table th:nth-child(6),.batch-adjustment-table td:nth-child(6){width:100px}.batch-adjustment-table th:nth-child(7),.batch-adjustment-table td:nth-child(7){width:100px}.batch-adjustment-table th:nth-child(8),.batch-adjustment-table td:nth-child(8){width:120px}.batch-adjustment-table th:nth-child(9),.batch-adjustment-table td:nth-child(9){width:92px}.batch-adjustment-table th:nth-child(10),.batch-adjustment-table td:nth-child(10){width:168px}.batch-adjustment-table th:nth-child(11),.batch-adjustment-table td:nth-child(11){position:sticky;right:0;z-index:2;width:104px;background:#fff;box-shadow:-8px 0 9px -9px rgba(42,57,80,.45)}.batch-adjustment-table th:nth-child(11){z-index:3;background:#fafbfe}.batch-adjustment-table tbody tr:hover td:nth-child(11){background:#fbfcff}.batch-adjustment-table td:nth-child(4){white-space:normal;line-height:1.45}.batch-title-link{min-height:24px;padding:0;border:0;color:var(--primary);background:transparent;text-align:left;white-space:normal;line-height:1.45}.batch-title-link:hover{border:0;color:#075ae8;background:transparent;text-decoration:underline}.batch-row-actions{display:flex;align-items:center;gap:4px}.batch-row-action{display:inline-grid;width:30px;height:30px;min-height:30px;place-items:center;padding:0;border:0;border-radius:4px;color:var(--primary);background:transparent}.batch-row-action:hover{border:0;color:#075ae8;background:var(--primary-soft)}.batch-row-action svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}.batch-row-action.danger{color:var(--danger)}.batch-row-action.danger:hover{color:#d94242;background:#fff0f0}.batch-row-action:disabled,.batch-row-action:disabled:hover{border:0;color:#c4cad4;background:transparent;cursor:not-allowed;opacity:1}.batch-list-table-box+.pagination{border-radius:0 0 7px 7px}.batch-create-modal{width:min(760px,calc(100vw - 48px))}.batch-detail-modal{width:min(760px,calc(100vw - 48px))}.batch-confirm-modal{width:min(460px,calc(100vw - 48px))}.batch-create-form{display:grid;gap:14px}.batch-create-grid{margin:0}.batch-create-form .field-label{margin-bottom:7px}.batch-create-form .span-2{grid-column:1/-1}.batch-create-form input,.batch-create-form select{min-height:34px}.batch-form-error{margin:0}.batch-field-invalid{border-color:var(--danger)!important;box-shadow:0 0 0 2px #fff0f0!important}.batch-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;border:1px solid var(--line);border-radius:7px}.batch-detail-field{min-height:74px;padding:16px;border-bottom:1px solid var(--line)}.batch-detail-field:nth-child(odd){border-right:1px solid var(--line)}.batch-detail-field.full{grid-column:1/-1}.batch-detail-field:nth-last-child(-n+2){border-bottom:0}.batch-detail-label{display:block;margin-bottom:8px;color:#667085;font-size:12px}.batch-detail-value{color:#3d4656;line-height:1.5;overflow-wrap:anywhere}.batch-detail-value.readonly{height:auto;min-height:32px;padding:6px 10px;border:1px solid #e5e9f0;border-radius:4px;background:#f7f8fa}.batch-confirm-copy{margin:0;color:#596579;line-height:1.7}.batch-confirm-copy strong{color:#273142;font-weight:600}.batch-confirm-warning{margin:8px 0 0;color:var(--danger);font-size:12px}@media(max-width:900px){.batch-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.batch-filter-grid,.batch-detail-grid{grid-template-columns:1fr}.batch-filter-actions{grid-column:auto}.batch-detail-field:nth-child(odd){border-right:0}.batch-detail-field.full{grid-column:auto}.batch-detail-field:nth-last-child(-n+2){border-bottom:1px solid var(--line)}.batch-detail-field:last-child{border-bottom:0}.batch-list-toolbar{align-items:stretch;flex-direction:column}.batch-list-toolbar-actions{justify-content:flex-end}}
+</style><script>
+(() => {
+  const batchSubview = document.querySelector('.adjustment-subview[data-adjustment-view="batch"]');
+  if (!batchSubview) return;
+
+  const departments = [
+    '德国区 / FBU仓储事业部 / 美洲区 / 加州区',
+    '捷克区 / FES财经条线 / FBU财务部',
+    '英国区 / FBU仓储事业部',
+    '美西区 / HQU技术部 / HQ技术部 / 职能方案组',
+    '美东区 / HRAS人力综合条线 / HSSC人力共享中心 / HRAS技术组',
+    '捷克区 / LBU速运事业部'
+  ];
+  const regions = ['德国区','捷克区','英国区','美西区','美东区','迈阿密区'];
+  const batchViewIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  const batchDeleteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7l1-3h4l1 3"/></svg>';
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const formatDate = value => String(value || '').replaceAll('-', '/');
+  const formatNow = () => {
+    const now = new Date();
+    const pad = value => String(value).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  };
+  const statusClass = status => status === '未开始' ? 'withdraw' : status === '进行中' ? 'progress' : 'done';
+  const makeId = () => `batch-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  let batchRecords = [
+    {id:'batch-1',title:'2026年德国区仓储团队绩效调薪',type:'窗口期',department:departments[0],headcount:12,status:'未开始',region:'德国区',effectiveDate:'2026-09-01',creator:'陈南',createdAt:'2026-11-22 10:20:15'},
+    {id:'batch-2',title:'捷克区财务团队晋升调薪',type:'非窗口期',department:departments[1],headcount:8,status:'进行中',region:'捷克区',effectiveDate:'2026-10-01',creator:'王雪红',createdAt:'2026-11-20 09:15:06'},
+    {id:'batch-3',title:'英国区仓配岗位薪资普调',type:'窗口期',department:departments[2],headcount:23,status:'未开始',region:'英国区',effectiveDate:'2026-09-15',creator:'陈南',createdAt:'2026-11-18 14:32:28'},
+    {id:'batch-4',title:'美西技术团队转正调薪',type:'非窗口期',department:departments[3],headcount:6,status:'已完结',region:'美西区',effectiveDate:'2026-08-01',creator:'李莉',createdAt:'2026-08-03 16:02:44'},
+    {id:'batch-5',title:'美东区HRAS岗位调薪',type:'窗口期',department:departments[4],headcount:15,status:'进行中',region:'美东区',effectiveDate:'2026-09-01',creator:'王雪红',createdAt:'2026-09-01 09:15:06'},
+    {id:'batch-6',title:'捷克区速运年度薪资普调',type:'非窗口期',department:departments[5],headcount:31,status:'已完结',region:'捷克区',effectiveDate:'2026-07-01',creator:'陈南',createdAt:'2026-07-02 11:08:19'}
+  ];
+  let filteredRecords = [...batchRecords];
+  let page = 1;
+  const pageSize = 5;
+
+  batchSubview.innerHTML = `<section class="batch-adjustment-list" aria-label="批量调薪申请列表">
+    <div class="batch-filter-card"><div class="batch-filter-grid">
+      <label><span class="field-label">调薪标题</span><input id="batchTitleFilter" placeholder="请输入调薪标题"></label>
+      <label><span class="field-label">调薪类型</span><select id="batchTypeFilter"><option value="">请选择</option><option>窗口期</option><option>非窗口期</option></select></label>
+      <label><span class="field-label">状态</span><select id="batchStatusFilter"><option value="">全部</option><option>未开始</option><option>进行中</option><option>已完结</option></select></label>
+      <label><span class="field-label">划分区域</span><select id="batchRegionFilter"><option value="">请选择</option>${regions.map(region => `<option>${region}</option>`).join('')}</select></label>
+      <label><span class="field-label">创建人</span><input id="batchCreatorFilter" placeholder="请输入创建人"></label>
+      <label><span class="field-label">创建时间</span><div class="payroll-date-range batch-created-range"><input id="batchCreatedStart" type="date" aria-label="创建开始日期"><span>~</span><input id="batchCreatedEnd" type="date" aria-label="创建结束日期"></div></label>
+      <div class="batch-filter-actions"><button class="primary" id="batchSearch" type="button">查询</button><button id="batchReset" type="button">重置</button></div>
+    </div></div>
+    <div class="batch-list-toolbar"><button class="primary" id="batchCreateButton" type="button">新增</button><div class="batch-list-toolbar-actions"><button type="button">导出</button><button type="button">导出设置</button></div></div>
+    <div class="batch-list-table-box"><table class="batch-adjustment-table"><thead><tr><th>序号</th><th>调薪标题</th><th>调薪类型</th><th>调薪部门</th><th>人数</th><th>状态</th><th>划分区域</th><th>生效日期</th><th>创建人</th><th>创建时间</th><th>操作</th></tr></thead><tbody id="batchRows"></tbody></table></div>
+    <div class="pagination"><span class="total" id="batchTotal"></span><button id="batchPrev" type="button">上一页</button><span id="batchPages"></span><button id="batchNext" type="button">下一页</button><span>5 条/页</span></div>
+  </section>`;
+
+  const batchRows = document.getElementById('batchRows');
+  const batchTotal = document.getElementById('batchTotal');
+  const batchPages = document.getElementById('batchPages');
+  const batchTitleFilter = document.getElementById('batchTitleFilter');
+  const batchTypeFilter = document.getElementById('batchTypeFilter');
+  const batchStatusFilter = document.getElementById('batchStatusFilter');
+  const batchRegionFilter = document.getElementById('batchRegionFilter');
+  const batchCreatorFilter = document.getElementById('batchCreatorFilter');
+  const batchCreatedStart = document.getElementById('batchCreatedStart');
+  const batchCreatedEnd = document.getElementById('batchCreatedEnd');
+
+  const recordById = id => batchRecords.find(record => record.id === id);
+  const makeModal = (title, body, footer, className = '') => {
+    const mask = document.createElement('div');
+    mask.className = 'modal-mask';
+    mask.innerHTML = `<section class="modal ${className}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}"><header class="modal-head">${escapeHtml(title)}<button class="close" type="button" data-batch-close aria-label="关闭">×</button></header><div class="modal-body">${body}</div>${footer ? `<footer class="modal-foot">${footer}</footer>` : ''}</section>`;
+    document.body.append(mask);
+    const close = () => { mask.remove(); document.removeEventListener('keydown', onKeyDown); };
+    const onKeyDown = event => { if (event.key === 'Escape') close(); };
+    mask.querySelectorAll('[data-batch-close]').forEach(button => button.addEventListener('click', close));
+    mask.addEventListener('click', event => { if (event.target === mask) close(); });
+    document.addEventListener('keydown', onKeyDown);
+    return {mask, close};
+  };
+
+  const showBatchDetail = record => {
+    const body = `<div class="batch-detail-grid">
+      <div class="batch-detail-field full"><span class="batch-detail-label">调薪标题</span><div class="batch-detail-value readonly">${escapeHtml(record.title)}</div></div>
+      <div class="batch-detail-field"><span class="batch-detail-label">调薪类型</span><div class="batch-detail-value">${escapeHtml(record.type)}</div></div>
+      <div class="batch-detail-field"><span class="batch-detail-label">人数</span><div class="batch-detail-value">${escapeHtml(record.headcount)} 人</div></div>
+      <div class="batch-detail-field full"><span class="batch-detail-label">调薪部门</span><div class="batch-detail-value readonly">${escapeHtml(record.department)}</div></div>
+      <div class="batch-detail-field"><span class="batch-detail-label">状态</span><div class="batch-detail-value"><span class="status ${statusClass(record.status)}">${escapeHtml(record.status)}</span></div></div>
+      <div class="batch-detail-field"><span class="batch-detail-label">划分区域</span><div class="batch-detail-value">${escapeHtml(record.region)}</div></div>
+      <div class="batch-detail-field"><span class="batch-detail-label">生效日期</span><div class="batch-detail-value">${escapeHtml(formatDate(record.effectiveDate))}</div></div>
+      <div class="batch-detail-field"><span class="batch-detail-label">创建人</span><div class="batch-detail-value">${escapeHtml(record.creator)}</div></div>
+      <div class="batch-detail-field full"><span class="batch-detail-label">创建时间</span><div class="batch-detail-value">${escapeHtml(record.createdAt)}</div></div>
+    </div>`;
+    makeModal('批量调薪详情', body, '<button class="primary" type="button" data-batch-close>关闭</button>', 'batch-detail-modal');
+  };
+
+  const showDeleteConfirm = record => {
+    const body = `<p class="batch-confirm-copy">确认删除批量调薪申请 <strong>${escapeHtml(record.title)}</strong>？</p><p class="batch-confirm-warning">删除后不可恢复。</p>`;
+    const modal = makeModal('删除批量调薪申请', body, '<button type="button" data-batch-close>取消</button><button class="danger" type="button" data-batch-confirm-delete>删除</button>', 'batch-confirm-modal');
+    modal.mask.querySelector('[data-batch-confirm-delete]').addEventListener('click', () => {
+      const index = batchRecords.findIndex(item => item.id === record.id);
+      if (index >= 0) batchRecords.splice(index, 1);
+      modal.close();
+      applyFilters(false);
+    });
+  };
+
+  const showCreateModal = () => {
+    const departmentOptions = departments.map(department => `<option>${escapeHtml(department)}</option>`).join('');
+    const regionOptions = regions.map(region => `<option>${escapeHtml(region)}</option>`).join('');
+    const body = `<form class="batch-create-form" id="batchCreateForm" novalidate><div class="form-grid create-form-grid batch-create-grid">
+      <label class="span-2"><span class="field-label required">调薪标题</span><input data-batch-required id="batchCreateTitle" placeholder="请输入调薪标题"></label>
+      <label><span class="field-label required">调薪类型</span><select data-batch-required id="batchCreateType"><option value="">请选择</option><option>窗口期</option><option>非窗口期</option></select></label>
+      <label><span class="field-label required">划分区域</span><select data-batch-required id="batchCreateRegion"><option value="">请选择</option>${regionOptions}</select></label>
+      <label class="span-2"><span class="field-label required">调薪部门</span><select data-batch-required id="batchCreateDepartment"><option value="">请选择</option>${departmentOptions}</select></label>
+      <label><span class="field-label required">生效日期</span><input data-batch-required id="batchCreateEffectiveDate" type="date"></label>
+    </div><p class="error batch-form-error" hidden>请补充所有必填字段。</p></form>`;
+    const modal = makeModal('新增批量调薪', body, '<button type="button" data-batch-close>取消</button><button class="primary" type="button" data-batch-submit>确定</button>', 'batch-create-modal');
+    const requiredFields = [...modal.mask.querySelectorAll('[data-batch-required]')];
+    modal.mask.querySelector('[data-batch-submit]').addEventListener('click', () => {
+      let hasMissing = false;
+      requiredFields.forEach(field => {
+        const missing = !String(field.value || '').trim();
+        field.classList.toggle('batch-field-invalid', missing);
+        field.setAttribute('aria-invalid', String(missing));
+        hasMissing = hasMissing || missing;
+      });
+      modal.mask.querySelector('.batch-form-error').hidden = !hasMissing;
+      if (hasMissing) return;
+      batchRecords.unshift({
+        id: makeId(),
+        title: modal.mask.querySelector('#batchCreateTitle').value.trim(),
+        type: modal.mask.querySelector('#batchCreateType').value,
+        department: modal.mask.querySelector('#batchCreateDepartment').value,
+        headcount: 0,
+        status: '未开始',
+        region: modal.mask.querySelector('#batchCreateRegion').value,
+        effectiveDate: modal.mask.querySelector('#batchCreateEffectiveDate').value,
+        creator: '陈南',
+        createdAt: formatNow()
+      });
+      modal.close();
+      page = 1;
+      applyFilters(false);
+    });
+  };
+
+  const render = () => {
+    const pageCount = Math.max(1, Math.ceil(filteredRecords.length / pageSize));
+    page = Math.min(page, pageCount);
+    const start = (page - 1) * pageSize;
+    const list = filteredRecords.slice(start, start + pageSize);
+    batchRows.innerHTML = list.length ? list.map((record, index) => {
+      const deleteDisabled = record.status !== '未开始';
+      return `<tr><td>${start + index + 1}</td><td><button class="batch-title-link" type="button" data-batch-action="view" data-batch-id="${escapeHtml(record.id)}" title="查看详情">${escapeHtml(record.title)}</button></td><td>${escapeHtml(record.type)}</td><td>${escapeHtml(record.department)}</td><td>${escapeHtml(record.headcount)}</td><td><span class="status ${statusClass(record.status)}">${escapeHtml(record.status)}</span></td><td>${escapeHtml(record.region)}</td><td>${escapeHtml(formatDate(record.effectiveDate))}</td><td>${escapeHtml(record.creator)}</td><td>${escapeHtml(record.createdAt)}</td><td><div class="batch-row-actions"><button class="batch-row-action" type="button" data-batch-action="view" data-batch-id="${escapeHtml(record.id)}" title="查看" aria-label="查看"><span>${batchViewIcon}</span></button><button class="batch-row-action danger" type="button" data-batch-action="delete" data-batch-id="${escapeHtml(record.id)}" title="${deleteDisabled ? '删除（仅未开始状态可用）' : '删除'}" aria-label="删除" ${deleteDisabled ? 'disabled aria-disabled="true"' : ''}><span>${batchDeleteIcon}</span></button></div></td></tr>`;
+    }).join('') : '<tr><td colspan="11" class="empty">暂无符合条件的数据</td></tr>';
+    batchTotal.textContent = `共 ${filteredRecords.length} 条`;
+    batchPages.innerHTML = Array.from({length: pageCount}, (_, index) => `<button type="button" class="${index + 1 === page ? 'active' : ''}" data-batch-page="${index + 1}">${index + 1}</button>`).join('');
+    batchPages.querySelectorAll('[data-batch-page]').forEach(button => button.addEventListener('click', () => { page = Number(button.dataset.batchPage); render(); }));
+  };
+
+  const applyFilters = resetPage => {
+    if (resetPage) page = 1;
+    const title = batchTitleFilter.value.trim();
+    const type = batchTypeFilter.value;
+    const status = batchStatusFilter.value;
+    const region = batchRegionFilter.value;
+    const creator = batchCreatorFilter.value.trim();
+    const start = batchCreatedStart.value;
+    const end = batchCreatedEnd.value;
+    filteredRecords = batchRecords.filter(record => {
+      const createdDate = record.createdAt.slice(0, 10);
+      return (!title || record.title.includes(title)) && (!type || record.type === type) && (!status || record.status === status) && (!region || record.region === region) && (!creator || record.creator.includes(creator)) && (!start || createdDate >= start) && (!end || createdDate <= end);
+    });
+    render();
+  };
+
+  batchRows.addEventListener('click', event => {
+    const actionButton = event.target.closest('[data-batch-action]');
+    if (!actionButton || actionButton.disabled) return;
+    const record = recordById(actionButton.dataset.batchId);
+    if (!record) return;
+    if (actionButton.dataset.batchAction === 'view') showBatchDetail(record);
+    if (actionButton.dataset.batchAction === 'delete' && record.status === '未开始') showDeleteConfirm(record);
+  });
+  document.getElementById('batchSearch').addEventListener('click', () => applyFilters(true));
+  document.getElementById('batchReset').addEventListener('click', () => {
+    [batchTitleFilter,batchTypeFilter,batchStatusFilter,batchRegionFilter,batchCreatorFilter,batchCreatedStart,batchCreatedEnd].forEach(field => { field.value = ''; });
+    applyFilters(true);
+  });
+  document.getElementById('batchCreateButton').addEventListener('click', showCreateModal);
+  document.getElementById('batchPrev').addEventListener('click', () => { if (page > 1) { page -= 1; render(); } });
+  document.getElementById('batchNext').addEventListener('click', () => { if (page < Math.ceil(filteredRecords.length / pageSize)) { page += 1; render(); } });
+  render();
+})();
+</script><style>
+.batch-detail-view{display:grid;gap:12px}.batch-detail-header{display:flex;align-items:center;gap:12px;min-height:42px}.batch-back{display:inline-flex;align-items:center;gap:6px;padding:0 4px;border:0;color:#52627a;background:transparent}.batch-back:hover{border:0;color:var(--primary);background:transparent}.batch-detail-title{margin:0;color:#273142;font-size:18px;font-weight:600}.batch-detail-panel{padding:18px 20px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}.batch-detail-panel h3{margin:0 0 16px;color:#273142;font-size:15px;font-weight:600}.batch-readonly-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid #e7ebf2;border-radius:5px;overflow:hidden}.batch-readonly-field{min-height:68px;padding:12px 14px;border-right:1px solid #e7ebf2;border-bottom:1px solid #e7ebf2}.batch-readonly-field:nth-child(3n){border-right:0}.batch-readonly-field:nth-last-child(-n+3){border-bottom:0}.batch-readonly-field.full{grid-column:1/-1;border-right:0}.batch-readonly-label{display:block;margin-bottom:7px;color:#8993a4;font-size:12px}.batch-readonly-value{color:#3d4656;line-height:1.5;overflow-wrap:anywhere}.batch-overview{display:flex;align-items:center;gap:26px}.batch-overview-metric{min-width:150px;padding-right:28px;border-right:1px solid #e7ebf2}.batch-overview-metric:last-child{border-right:0}.batch-overview-label{display:block;margin-bottom:8px;color:#8993a4;font-size:12px}.batch-overview-number{color:#273142;font-size:22px;font-weight:600}.batch-employee-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.batch-employee-toolbar-actions,.batch-employee-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.batch-employee-filters label{display:flex;align-items:center;gap:7px;color:#667085;font-size:12px}.batch-employee-filters input,.batch-employee-filters select{width:140px;min-height:32px}.batch-employee-table-box{overflow:auto;border:1px solid var(--line);border-radius:5px}.batch-employee-table{width:100%;min-width:1280px;table-layout:fixed;border-collapse:collapse}.batch-employee-table th,.batch-employee-table td{height:45px;padding:0 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}.batch-employee-table th{height:40px;color:#596579;background:#fafbfe;font-weight:500}.batch-employee-table td{color:#4d596c}.batch-employee-table th:nth-child(1),.batch-employee-table td:nth-child(1){width:54px}.batch-employee-table th:nth-child(2),.batch-employee-table td:nth-child(2){width:105px}.batch-employee-table th:nth-child(3),.batch-employee-table td:nth-child(3){width:90px}.batch-employee-table th:nth-child(4),.batch-employee-table td:nth-child(4){width:250px}.batch-employee-table th:nth-child(5),.batch-employee-table td:nth-child(5){width:110px}.batch-employee-table th:nth-child(6),.batch-employee-table td:nth-child(6),.batch-employee-table th:nth-child(7),.batch-employee-table td:nth-child(7){width:125px}.batch-employee-table th:nth-child(8),.batch-employee-table td:nth-child(8){width:125px}.batch-employee-table th:nth-child(9),.batch-employee-table td:nth-child(9){width:85px}.batch-employee-table td:nth-child(4){white-space:normal;line-height:1.35}.batch-inline-action{padding:0;border:0;color:var(--primary);background:transparent}.batch-inline-action:hover{border:0;color:#075ae8;background:transparent;text-decoration:underline}.batch-detail-empty{padding:42px 0;color:var(--muted);text-align:center}.batch-check-list{display:grid;gap:8px;max-height:280px;overflow:auto}.batch-check-item{display:flex;align-items:center;gap:8px;min-height:34px;color:#4d596c}.batch-check-item input{width:16px;height:16px}.batch-import-text{width:100%;min-height:150px;padding:10px;border:1px solid #dfe5ee;border-radius:4px;resize:vertical;font:inherit}.batch-import-hint{margin:8px 0 0;color:#8993a4;font-size:12px;line-height:1.6}.batch-feedback{position:fixed;top:76px;left:50%;z-index:1200;transform:translateX(-50%);padding:10px 18px;border:1px solid #b9e4ca;border-radius:5px;color:#227a43;background:#f0fbf4;box-shadow:0 4px 14px rgba(31,45,61,.12)}.batch-feedback.error{border-color:#f2b9b9;color:#b93838;background:#fff4f4}@media(max-width:900px){.batch-readonly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.batch-readonly-field:nth-child(3n){border-right:1px solid #e7ebf2}.batch-readonly-field:nth-child(2n){border-right:0}.batch-readonly-field:nth-last-child(-n+3){border-bottom:1px solid #e7ebf2}.batch-readonly-field:last-child,.batch-readonly-field:nth-last-child(2){border-bottom:0}}@media(max-width:700px){.batch-readonly-grid{grid-template-columns:1fr}.batch-readonly-field,.batch-readonly-field:nth-child(2n),.batch-readonly-field:nth-child(3n){border-right:0;border-bottom:1px solid #e7ebf2}.batch-readonly-field:last-child{border-bottom:0}.batch-employee-toolbar{align-items:stretch;flex-direction:column}.batch-employee-toolbar-actions{justify-content:flex-end}.batch-employee-filters label{width:100%}.batch-employee-filters input,.batch-employee-filters select{flex:1;width:auto}}
+</style><style>
+.batch-detail-header{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;padding:10px 4px}.batch-detail-heading{display:flex;align-items:center;gap:10px;min-width:0}.batch-detail-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.batch-detail-meta{grid-column:2;display:flex;flex-wrap:wrap;gap:6px 18px;color:#667085;font-size:12px}.batch-detail-meta span{white-space:nowrap}.batch-summary-panel{padding:14px 16px}.batch-summary-panel .batch-employee-toolbar{margin:0}.batch-employee-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:12px 16px}.batch-employee-filters label{display:block}.batch-employee-filters label input,.batch-employee-filters label select{display:block;width:100%;margin-top:6px}.batch-employee-filter-actions{display:flex;align-items:end;gap:8px}.batch-employee-filter-actions button{min-width:58px}.batch-employee-panel{padding:14px 16px}.batch-list-heading{margin:0 0 12px}.batch-list-heading strong{color:#273142;font-size:15px}.batch-list-heading .batch-employee-toolbar-actions{margin-left:auto}.batch-employee-table{min-width:1840px}.batch-employee-table th{height:38px;padding:0 8px;text-align:center;background:#f4f7fc;white-space:nowrap}.batch-employee-table thead tr:first-child th{height:38px;color:#273142;font-weight:600}.batch-employee-table thead tr:nth-child(2) th{height:42px}.batch-employee-table td{padding:0 8px}.batch-employee-table th:nth-child(1),.batch-employee-table td:nth-child(1){width:52px}.batch-employee-table th:nth-child(2),.batch-employee-table td:nth-child(2){width:104px}.batch-employee-table th:nth-child(3),.batch-employee-table td:nth-child(3){width:82px}.batch-employee-table th:nth-child(4),.batch-employee-table td:nth-child(4){width:120px}.batch-employee-table th:nth-child(5),.batch-employee-table td:nth-child(5){width:100px}.batch-employee-table th:nth-child(6),.batch-employee-table td:nth-child(6){width:100px}.batch-employee-table th:nth-child(7),.batch-employee-table td:nth-child(7){width:110px}.batch-employee-table th:nth-child(8),.batch-employee-table td:nth-child(8),.batch-employee-table th:nth-child(11),.batch-employee-table td:nth-child(11){width:96px}.batch-employee-table th:nth-child(9),.batch-employee-table td:nth-child(9),.batch-employee-table th:nth-child(12),.batch-employee-table td:nth-child(12){width:88px}.batch-employee-table th:nth-child(10),.batch-employee-table td:nth-child(10),.batch-employee-table th:nth-child(13),.batch-employee-table td:nth-child(13){width:118px}.batch-employee-table th:nth-child(14),.batch-employee-table td:nth-child(14){width:120px}.batch-employee-table th:nth-child(15),.batch-employee-table td:nth-child(15){width:110px}.batch-employee-table th:nth-child(16),.batch-employee-table td:nth-child(16){width:86px}@media(max-width:1000px){.batch-employee-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.batch-detail-header{grid-template-columns:1fr}.batch-detail-meta{grid-column:1}.batch-employee-filters{grid-template-columns:1fr}.batch-employee-filter-actions{justify-content:flex-end}}
+</style><script>
+(() => {
+  const host = document.querySelector('.adjustment-subview[data-adjustment-view="batch"]');
+  if (!host) return;
+  const departments = ['德国区 / FBU仓储事业部 / 美洲区 / 加州区','捷克区 / FES财经条线 / FBU财务部','英国区 / FBU仓储事业部','美西区 / HQU技术部 / HQ技术部 / 职能方案组','美东区 / HRAS人力综合条线 / HSSC人力共享中心 / HRAS技术组','捷克区 / LBU速运事业部'];
+  const regions = ['德国区','捷克区','英国区','美西区','美东区','迈阿密区'];
+  const reasons = ['绩效调薪','晋升调薪','薪资普调','转正调薪','调岗调薪'];
+  const batchViewIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  const batchDeleteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7l1-3h4l1 3"/></svg>';
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const formatDate = value => String(value || '').replaceAll('-', '/');
+  const statusClass = status => status === '未开始' ? 'withdraw' : status === '进行中' ? 'progress' : 'done';
+  const makeId = prefix => `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2,8)}`;
+  const leafDepartment = value => String(value || '').split('/').map(item => item.trim()).filter(Boolean).pop() || '';
+  const seededEmployees = (record, count) => Array.from({length:count}, (_, index) => {
+    const beforeHourly = 25 + index * 1.5;
+    const afterHourly = beforeHourly + 2;
+    const beforeAnnual = 86400 + index * 2160;
+    const afterAnnual = 96000 + index * 2400;
+    const beforeBasic = 4200 + index * 180;
+    const beforePosition = 2600 + index * 120;
+    const beforePerformance = 1400 + index * 80;
+    const beforeDaily = 380 + index * 18;
+    const beforeMonthly = beforeBasic + beforePosition + beforePerformance;
+    const afterBasic = beforeBasic + 500;
+    const afterPosition = beforePosition + 300;
+    const afterPerformance = beforePerformance + 160;
+    const afterDaily = beforeDaily + 24;
+    const afterMonthly = afterBasic + afterPosition + afterPerformance;
+    const approvalStatuses = ['审批中','已撤回','已驳回','通过'];
+    const approvalStatus = record.status === '进行中' ? approvalStatuses[index % approvalStatuses.length] : record.status === '已完结' ? '通过' : '待提交';
+    return {id:`${record.id}-employee-${index+1}`,employeeNo:`zt${String(9219500 + index + (record.id.charCodeAt(6) || 1)).padStart(6,'0')}`,name:['谭小花','陈科','陈华辉','肖维','肖伟伟','吴振兴','谭雨薇','邓帅'][index % 8],department:record.department,organization:record.region,departmentLevels:record.department.split(' / '),status:'在职',position:['仓储主管','财务经理','技术专家','人力专员'][index % 4],reason:reasons[index % reasons.length],approvalStatus,currentApprover:approvalStatus==='审批中'?'陈南':'--',salarySystem:'月薪制',beforeSalarySystem:'月薪制',afterSalarySystem:'月薪制',beforeCostOwnership:record.department.split(' / ').pop(),afterCostOwnership:record.department.split(' / ').pop(),beforeHourly:beforeHourly.toFixed(2),afterHourly:afterHourly.toFixed(2),beforeAnnual:beforeAnnual.toFixed(2),afterAnnual:afterAnnual.toFixed(2),annualChange:(afterAnnual-beforeAnnual).toFixed(2),annualChangeRate:`${(((afterAnnual-beforeAnnual)/beforeAnnual)*100).toFixed(2)}%`,beforeBasic:beforeBasic.toFixed(2),beforePosition:beforePosition.toFixed(2),beforePerformance:beforePerformance.toFixed(2),beforeDaily:beforeDaily.toFixed(2),beforeMonthly:beforeMonthly.toFixed(2),afterBasic:afterBasic.toFixed(2),afterPosition:afterPosition.toFixed(2),afterPerformance:afterPerformance.toFixed(2),afterDaily:afterDaily.toFixed(2),afterMonthly:afterMonthly.toFixed(2),beforeSalary:`${7200 + index * 180}`,afterSalary:`${8000 + index * 220}`,effectiveDate:record.effectiveDate};
+  });
+  const batchRecords = [
+    {id:'batch-1',title:'2026年德国区仓储团队绩效调薪',type:'窗口期',department:departments[0],status:'未开始',region:'德国区',effectiveDate:'2026-09-01',reason:'绩效调薪',headcount:12},
+    {id:'batch-2',title:'捷克区财务团队晋升调薪',type:'非窗口期',department:departments[1],status:'进行中',region:'捷克区',effectiveDate:'2026-10-01',reason:'晋升调薪',headcount:8},
+    {id:'batch-3',title:'英国区仓配岗位薪资普调',type:'窗口期',department:departments[2],status:'未开始',region:'英国区',effectiveDate:'2026-09-15',reason:'薪资普调',headcount:23},
+    {id:'batch-4',title:'美西技术团队转正调薪',type:'非窗口期',department:departments[3],status:'已完结',region:'美西区',effectiveDate:'2026-08-01',reason:'转正调薪',headcount:6},
+    {id:'batch-5',title:'美东区HRAS岗位调薪',type:'窗口期',department:departments[4],status:'进行中',region:'美东区',effectiveDate:'2026-09-01',reason:'调岗调薪',headcount:15},
+    {id:'batch-6',title:'捷克区速运年度薪资普调',type:'非窗口期',department:departments[5],status:'已完结',region:'捷克区',effectiveDate:'2026-07-01',reason:'薪资普调',headcount:31}
+  ].map(record => ({...record,employees:seededEmployees(record,record.headcount),creator:'陈南',createdAt:'2026-11-22 10:20:15'}));
+  const employeeDirectory = Array.from(new Map(batchRecords.flatMap(record=>record.employees).map(employee=>[employee.employeeNo,employee])).values());
+  employeeDirectory.push(
+    {id:'directory-001',employeeNo:'zt930001',name:'林晓雨',organization:'德国区',department:'德国区 / FBU仓储事业部 / 美洲区 / 加州区',departmentLevels:['德国区','FBU仓储事业部','美洲区','加州区'],status:'在职',position:'仓储经理'},
+    {id:'directory-002',employeeNo:'zt930002',name:'周明远',organization:'捷克区',department:'捷克区 / FES财经条线 / FBU财务部',departmentLevels:['捷克区','FES财经条线','FBU财务部'],status:'在职',position:'财务专员'},
+    {id:'directory-003',employeeNo:'zt930003',name:'许安然',organization:'美西区',department:'美西区 / HQU技术部 / HQ技术部 / 职能方案组',departmentLevels:['美西区','HQU技术部','HQ技术部','职能方案组'],status:'离职',position:'技术专家'},
+    {id:'directory-004',employeeNo:'zt930004',name:'高子涵',organization:'美东区',department:'美东区 / HRAS人力综合条线 / HSSC人力共享中心 / HRAS技术组',departmentLevels:['美东区','HRAS人力综合条线','HSSC人力共享中心','HRAS技术组'],status:'在职',position:'人力专员'}
+  );
+  let listFilters = {title:'',type:'',status:'',region:'',creator:'',createdStart:'',createdEnd:''};
+  let listPage = 1;
+  let selectedRecord = null;
+  let selectedEmployeeIds = new Set();
+  let activeEmployeeFilters = {employeeNo:'',name:'',department:'',reason:'',approvalStatus:'',currentApprover:''};
+  const adjustmentTabs = document.querySelector('.adjustment-tabs');
+  const pageName = document.getElementById('pageName');
+  let detailMode = false;
+  const setDetailMode = active => { detailMode = active; if (adjustmentTabs) adjustmentTabs.hidden = active; if (pageName) pageName.textContent = active ? '批量调薪查看' : '调薪流程'; };
+  const feedback = (message, error = false) => { const node = document.createElement('div'); node.className = `batch-feedback${error ? ' error' : ''}`; node.textContent = message; document.body.append(node); setTimeout(() => node.remove(), 2200); };
+  const modal = (title, body, footer, className = '') => { const mask = document.createElement('div'); mask.className='modal-mask'; mask.innerHTML=`<section class="modal ${className}" role="dialog" aria-modal="true"><header class="modal-head">${escapeHtml(title)}<button class="close" type="button" data-close aria-label="关闭">×</button></header><div class="modal-body">${body}</div><footer class="modal-foot">${footer}</footer></section>`; document.body.append(mask); const onKeyDown=event=>{if(event.key==='Escape')close()}; const close=()=>{mask.remove();document.removeEventListener('keydown',onKeyDown)}; mask.querySelectorAll('[data-close]').forEach(button=>button.onclick=close); mask.onclick=event=>{if(event.target===mask)close()}; document.addEventListener('keydown',onKeyDown); return {mask,close}; };
+  const csvEscape = value => { const text=String(value ?? ''); return /[",\n]/.test(text) ? `"${text.replaceAll('"','""')}"` : text; };
+  const downloadCsv = (filename, headers, rows) => { const content='\ufeff'+[headers,...rows].map(row=>row.map(csvEscape).join(',')).join('\r\n'); const link=document.createElement('a'); link.href=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'})); link.download=filename; link.click(); setTimeout(()=>URL.revokeObjectURL(link.href),500); };
+  const recordById = id => batchRecords.find(record=>record.id===id);
+  const renderList = () => {
+    const list=batchRecords.filter(record=>(!listFilters.title||record.title.includes(listFilters.title))&&(!listFilters.type||record.type===listFilters.type)&&(!listFilters.status||record.status===listFilters.status)&&(!listFilters.region||record.region===listFilters.region)&&(!listFilters.creator||record.creator.includes(listFilters.creator))&&(!listFilters.createdStart||record.createdAt.slice(0,10)>=listFilters.createdStart)&&(!listFilters.createdEnd||record.createdAt.slice(0,10)<=listFilters.createdEnd)); const pageCount=Math.max(1,Math.ceil(list.length/5)); listPage=Math.min(listPage,pageCount); const visible=list.slice((listPage-1)*5,listPage*5);
+    host.innerHTML=`<section class="batch-adjustment-list" aria-label="批量调薪申请列表"><div class="batch-filter-card"><div class="batch-filter-grid"><label><span class="field-label">调薪标题</span><input id="batchTitleFilter" placeholder="请输入调薪标题" value="${escapeHtml(listFilters.title)}"></label><label><span class="field-label">调薪类型</span><select id="batchTypeFilter"><option value="">请选择</option><option ${listFilters.type==='窗口期'?'selected':''}>窗口期</option><option ${listFilters.type==='非窗口期'?'selected':''}>非窗口期</option></select></label><label><span class="field-label">状态</span><select id="batchStatusFilter"><option value="">全部</option><option ${listFilters.status==='未开始'?'selected':''}>未开始</option><option ${listFilters.status==='进行中'?'selected':''}>进行中</option><option ${listFilters.status==='已完结'?'selected':''}>已完结</option></select></label><label><span class="field-label">划分区域</span><select id="batchRegionFilter"><option value="">请选择</option>${regions.map(region=>`<option ${listFilters.region===region?'selected':''}>${region}</option>`).join('')}</select></label><label><span class="field-label">创建人</span><input id="batchCreatorFilter" placeholder="请输入创建人" value="${escapeHtml(listFilters.creator)}"></label><label><span class="field-label">创建时间</span><div class="payroll-date-range batch-created-range"><input id="batchCreatedStart" type="date" value="${escapeHtml(listFilters.createdStart)}" aria-label="创建开始日期"><span>~</span><input id="batchCreatedEnd" type="date" value="${escapeHtml(listFilters.createdEnd)}" aria-label="创建结束日期"></div></label><div class="batch-filter-actions"><button class="primary" id="batchSearch" type="button">查询</button><button id="batchReset" type="button">重置</button></div></div></div><div class="batch-list-toolbar"><button class="primary" id="batchCreateButton" type="button">新增</button><div class="batch-list-toolbar-actions"><button type="button" data-list-export>导出</button><button type="button">导出设置</button></div></div><div class="batch-list-table-box"><table class="batch-adjustment-table"><thead><tr><th>序号</th><th>调薪标题</th><th>调薪类型</th><th>调薪部门</th><th>人数</th><th>状态</th><th>划分区域</th><th>生效日期</th><th>创建人</th><th>创建时间</th><th>操作</th></tr></thead><tbody>${visible.length?visible.map((record,index)=>`<tr><td>${(listPage-1)*5+index+1}</td><td><button class="batch-title-link" type="button" data-view-record="${record.id}">${escapeHtml(record.title)}</button></td><td>${escapeHtml(record.type)}</td><td>${escapeHtml(record.department)}</td><td>${record.employees.length}</td><td><span class="status ${statusClass(record.status)}">${record.status}</span></td><td>${escapeHtml(record.region)}</td><td>${formatDate(record.effectiveDate)}</td><td>${escapeHtml(record.creator)}</td><td>${escapeHtml(record.createdAt)}</td><td>${record.status==='未开始'?'<button class="batch-inline-action danger" type="button" data-list-delete="'+record.id+'">删除</button>':'<span>--</span>'}</td></tr>`).join(''):'<tr><td colspan="11" class="empty">暂无符合条件的数据</td></tr>'}</tbody></table></div><div class="pagination"><span class="total">共 ${list.length} 条</span><button type="button" data-page="prev">上一页</button><span>${listPage} / ${pageCount}</span><button type="button" data-page="next">下一页</button><span>5 条/页</span></div></section>`;
+    const toolbar=host.querySelector('.batch-list-toolbar'); const toolbarActions=host.querySelector('.batch-list-toolbar-actions'); const createButton=host.querySelector('#batchCreateButton'); if(toolbar&&toolbarActions&&createButton){toolbarActions.prepend(createButton); toolbar.prepend(toolbarActions); const spacer=document.createElement('div'); spacer.className='spacer'; toolbar.prepend(spacer);}
+    host.querySelector('#batchSearch').onclick=()=>{listFilters={title:host.querySelector('#batchTitleFilter').value.trim(),type:host.querySelector('#batchTypeFilter').value,status:host.querySelector('#batchStatusFilter').value,region:host.querySelector('#batchRegionFilter').value,creator:host.querySelector('#batchCreatorFilter').value.trim(),createdStart:host.querySelector('#batchCreatedStart').value,createdEnd:host.querySelector('#batchCreatedEnd').value};listPage=1;renderList()}; host.querySelector('#batchReset').onclick=()=>{listFilters={title:'',type:'',status:'',region:'',creator:'',createdStart:'',createdEnd:''};listPage=1;renderList()}; host.querySelectorAll('[data-view-record]').forEach(button=>button.onclick=()=>showDetail(recordById(button.dataset.viewRecord))); host.querySelectorAll('[data-list-delete]').forEach(button=>button.onclick=()=>{const record=recordById(button.dataset.listDelete);if(record&&confirm(`确认删除“${record.title}”？`)){batchRecords.splice(batchRecords.indexOf(record),1);renderList()}});host.querySelector('[data-page="prev"]').onclick=()=>{if(listPage>1){listPage--;renderList()}};host.querySelector('[data-page="next"]').onclick=()=>{if(listPage<pageCount){listPage++;renderList()}}; host.querySelector('[data-list-export]').onclick=()=>downloadCsv('批量调薪活动.csv',['调薪标题','调薪类型','调薪部门','人数','状态','划分区域','调薪生效日期','创建人','创建时间'],list.map(record=>[record.title,record.type,record.department,record.employees.length,record.status,record.region,record.effectiveDate,record.creator,record.createdAt])); host.querySelector('#batchCreateButton').onclick=showCreateModal;
+  };
+  const showCreateModal = () => {
+    const departmentOptions = departments.map(department => `<option>${escapeHtml(department)}</option>`).join('');
+    const regionOptions = regions.map(region => `<option>${escapeHtml(region)}</option>`).join('');
+    const body = `<form class="batch-create-form" id="batchCreateForm" novalidate><div class="form-grid create-form-grid batch-create-grid">
+      <label class="span-2"><span class="field-label required">调薪标题</span><input data-batch-required id="batchCreateTitle" placeholder="请输入调薪标题"></label>
+      <label><span class="field-label required">调薪类型</span><select data-batch-required id="batchCreateType"><option value="">请选择</option><option>窗口期</option><option>非窗口期</option></select></label>
+      <label><span class="field-label required">划分区域</span><select data-batch-required id="batchCreateRegion"><option value="">请选择</option>${regionOptions}</select></label>
+      <label class="span-2"><span class="field-label required">调薪部门</span><select data-batch-required id="batchCreateDepartment"><option value="">请选择</option>${departmentOptions}</select></label>
+      <label><span class="field-label required">生效日期</span><input data-batch-required id="batchCreateEffectiveDate" type="date"></label>
+    </div><p class="error batch-form-error" hidden>请补充所有必填字段。</p></form>`;
+    const dialog = modal('新增批量调薪', body, '<button type="button" data-close>取消</button><button class="primary" type="button" data-batch-submit>确定</button>', 'batch-create-modal');
+    dialog.mask.querySelector('[data-batch-submit]').onclick = () => {
+      const fields = [...dialog.mask.querySelectorAll('[data-batch-required]')];
+      const invalid = fields.filter(field => !String(field.value || '').trim());
+      fields.forEach(field => field.classList.toggle('batch-field-invalid', invalid.includes(field)));
+      dialog.mask.querySelector('.batch-form-error').hidden = !invalid.length;
+      if (invalid.length) return;
+      const title = dialog.mask.querySelector('#batchCreateTitle').value.trim();
+      const type = dialog.mask.querySelector('#batchCreateType').value;
+      const region = dialog.mask.querySelector('#batchCreateRegion').value;
+      const department = dialog.mask.querySelector('#batchCreateDepartment').value;
+      const effectiveDate = dialog.mask.querySelector('#batchCreateEffectiveDate').value;
+      const record = {id:makeId('batch'),title,type,department,status:'未开始',region,effectiveDate,reason:'待补充',headcount:0,employees:[],creator:'陈南',createdAt:new Date().toISOString().slice(0,19).replace('T',' ')};
+      batchRecords.unshift(record);
+      dialog.close();
+      listPage = 1;
+      renderList();
+      feedback('批量调薪活动已新增');
+    };
+  };
+  const employeeRows = record => record.employees.filter(employee=>(!activeEmployeeFilters.employeeNo||employee.employeeNo.includes(activeEmployeeFilters.employeeNo))&&(!activeEmployeeFilters.name||employee.name.includes(activeEmployeeFilters.name))&&(!activeEmployeeFilters.department||employee.department.includes(activeEmployeeFilters.department))&&(!activeEmployeeFilters.reason||employee.reason===activeEmployeeFilters.reason)&&(!activeEmployeeFilters.approvalStatus||employee.approvalStatus===activeEmployeeFilters.approvalStatus)&&(!activeEmployeeFilters.currentApprover||employee.currentApprover.includes(activeEmployeeFilters.currentApprover)));
+  const salaryFields=[['beforeSalarySystem','afterSalarySystem','薪酬制度','select'],['beforeCostOwnership','afterCostOwnership','成本归属','select'],['beforeBasic','afterBasic','基本工资标准','number'],['beforePosition','afterPosition','岗位工资标准','number'],['beforePerformance','afterPerformance','绩效工资标准','number'],['beforeDaily','afterDaily','日工资标准','number'],['beforeMonthly','afterMonthly','综合月薪','number']];
+  const normalizeAmount=value=>Number(String(value ?? '').replace(/,/g,''))||0;
+  const recalculateEmployee=employee=>{const beforeAnnual=normalizeAmount(employee.beforeAnnual)||normalizeAmount(employee.beforeMonthly)*12;const afterAnnual=normalizeAmount(employee.afterMonthly)*12;employee.afterAnnual=afterAnnual.toFixed(2);employee.annualChange=(afterAnnual-beforeAnnual).toFixed(2);employee.annualChangeRate=beforeAnnual?`${(((afterAnnual-beforeAnnual)/beforeAnnual)*100).toFixed(2)}%`:'0%';return employee};
+  const buildEmployeeFromDirectory=(source,record,index)=>{const base=employeeDirectory.find(item=>item.employeeNo===source.employeeNo)||source;const beforeBasic=Number(base.beforeBasic)||4200+index*180;const beforePosition=Number(base.beforePosition)||2600+index*120;const beforePerformance=Number(base.beforePerformance)||1400+index*80;const beforeDaily=Number(base.beforeDaily)||380+index*18;const beforeMonthly=Number(base.beforeMonthly)||beforeBasic+beforePosition+beforePerformance;const beforeSalarySystem=base.beforeSalarySystem||base.salarySystem||'月薪制';const beforeCostOwnership=base.beforeCostOwnership||leafDepartment(base.department||record.department);return recalculateEmployee({...base,id:makeId('employee'),department:base.department||record.department,reason:record.reason,approvalStatus:record.status==='进行中'?'审批中':'待提交',currentApprover:record.status==='进行中'?'陈南':'--',beforeSalarySystem,afterSalarySystem:beforeSalarySystem,beforeCostOwnership,afterCostOwnership:beforeCostOwnership,beforeBasic:beforeBasic.toFixed(2),beforePosition:beforePosition.toFixed(2),beforePerformance:beforePerformance.toFixed(2),beforeDaily:beforeDaily.toFixed(2),beforeMonthly:beforeMonthly.toFixed(2),afterBasic:beforeBasic.toFixed(2),afterPosition:beforePosition.toFixed(2),afterPerformance:beforePerformance.toFixed(2),afterDaily:beforeDaily.toFixed(2),afterMonthly:beforeMonthly.toFixed(2),beforeAnnual:(Number(base.beforeAnnual)||beforeMonthly*12).toFixed(2),afterAnnual:(Number(base.beforeAnnual)||beforeMonthly*12).toFixed(2),effectiveDate:record.effectiveDate})};
+  const updateDetailOverview = record => { const visibleRows=employeeRows(record); const growth=visibleRows.reduce((sum,employee)=>sum+normalizeAmount(employee.annualChange),0); const overview=host.querySelector('.batch-detail-overview'); if(!overview)return; const metrics=overview.querySelectorAll('strong'); if(metrics[0])metrics[0].textContent=`${visibleRows.length} 人`; if(metrics[1])metrics[1].textContent=growth.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  const approvalIcons={view:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>',remind:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 8h18c0-1-3-1-3-8Z"/><path d="M10 21h4M12 3V1"/></svg>',transfer:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12M12 3l4 4-4 4M20 17H8M12 13l-4 4 4 4"/></svg>',withdraw:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v2"/></svg>'};
+  const employeeAction=(icon,label,action,id,extra='')=>`<button class="batch-icon-action ${extra}" type="button" data-employee-action="${action}" data-employee-id="${id}" title="${label}" aria-label="${label}">${approvalIcons[icon]||batchDeleteIcon}</button>`;
+  const employeeActions=(record,employee)=>{
+    if(record.status==='未开始')return employeeAction('view','查看','view',employee.id)+employeeAction('delete','删除','delete',employee.id,'danger');
+    if(record.status!=='进行中')return employeeAction('view','查看','view',employee.id);
+    if(employee.approvalStatus==='审批中')return employeeAction('remind','催办','remind',employee.id)+employeeAction('transfer','转交','transfer',employee.id)+employeeAction('withdraw','撤回','withdraw',employee.id);
+    if(employee.approvalStatus==='已撤回'||employee.approvalStatus==='已驳回')return employeeAction('delete','删除','delete',employee.id,'danger');
+    return '<span aria-label="无操作">--</span>';
+  };
+  const canEditReason=(record,employee)=>record.status==='未开始'||(record.status==='进行中'&&['已撤回','已驳回'].includes(employee.approvalStatus));
+  const canEditSalary=(record,employee)=>record.status==='未开始'||(record.status==='进行中'&&['已撤回','已驳回'].includes(employee.approvalStatus));
+  const renderReasonCell=(record,employee)=>canEditReason(record,employee)?`<select class="batch-reason-select" data-reason-input="${employee.id}" aria-label="调薪原因">${reasons.map(reason=>`<option ${employee.reason===reason?'selected':''}>${reason}</option>`).join('')}</select>`:escapeHtml(employee.reason);
+  const renderDetail = () => { const record=selectedRecord; if(!record)return; const rows=employeeRows(record); const actions=record.status==='未开始'?'<button data-detail-action="add">添加人员</button><button data-detail-action="remove">批量移除</button><button data-detail-action="exportEmployees">导出人员</button><button data-detail-action="import">导入数据</button><button class="primary" data-detail-action="submit">提交审批</button>':record.status==='进行中'?'<button data-detail-action="exportData">导出数据</button><button data-detail-action="remove">批量移除</button><button data-detail-action="remindAll">批量催办</button><button data-detail-action="transferAll">批量转交</button>':'<button data-detail-action="exportData">导出数据</button>'; const growth=rows.reduce((sum,employee)=>sum+normalizeAmount(employee.annualChange),0);
+    const renderSalaryCell=(employee,beforeKey,afterKey,label,type)=>{const changed=employee[beforeKey]!==employee[afterKey];const changeClass=changed?' changed':'';const changeLabel=changed?'，相较当前薪资有变化':'';if(!canEditSalary(record,employee))return `<span class="batch-salary-value${changeClass}" title="${changed?'相较当前薪资有变化':''}" aria-label="${label}${changeLabel}">${escapeHtml(employee[afterKey])}</span>`;if(type==='select'){const options=label==='薪酬制度'?['月薪制','年薪制','时薪制']:['本部门成本','集团成本','项目成本'];return `<select class="batch-salary-select${changeClass}" data-salary-input="${afterKey}" data-employee-id="${employee.id}" aria-label="${label}${changeLabel}">${options.map(option=>`<option ${employee[afterKey]===option?'selected':''}>${option}</option>`).join('')}</select>`}return `<input class="batch-salary-input${changeClass}" type="number" step="0.01" aria-label="${label}${changeLabel}" title="${changed?'相较当前薪资有变化':''}" data-salary-input="${afterKey}" data-employee-id="${employee.id}" value="${escapeHtml(employee[afterKey])}">`};
+    const allSelected=rows.length>0&&rows.every(employee=>selectedEmployeeIds.has(employee.id));
+    host.innerHTML=`<section class="batch-detail-view" aria-label="批量调薪详情"><header class="batch-detail-header"><div class="batch-detail-heading"><h2 class="batch-detail-title">${escapeHtml(record.title)}</h2><span class="status ${statusClass(record.status)}">${record.status}</span></div><div class="batch-detail-meta"><span><b>调薪类型</b>${escapeHtml(record.type)}</span><span><b>划分区域</b>${escapeHtml(record.region)}</span><span><b>调薪部门</b>${escapeHtml(leafDepartment(record.department))}</span><span><b>生效日期</b>${formatDate(record.effectiveDate)}</span></div></header><section class="batch-detail-panel batch-summary-panel"><div class="batch-employee-filters"><label>工号<input data-employee-filter="employeeNo" placeholder="请输入工号" value="${escapeHtml(activeEmployeeFilters.employeeNo)}"></label><label>姓名<input data-employee-filter="name" placeholder="请输入姓名" value="${escapeHtml(activeEmployeeFilters.name)}"></label><label>调整部门<input data-employee-filter="department" placeholder="请输入部门" value="${escapeHtml(activeEmployeeFilters.department)}"></label><label>调薪原因<select data-employee-filter="reason"><option value="">请选择</option>${reasons.map(reason=>`<option ${activeEmployeeFilters.reason===reason?'selected':''}>${reason}</option>`).join('')}</select></label><label>审批状态<select data-employee-filter="approvalStatus"><option value="">全部</option><option ${activeEmployeeFilters.approvalStatus==='审批中'?'selected':''}>审批中</option><option ${activeEmployeeFilters.approvalStatus==='已撤回'?'selected':''}>已撤回</option><option ${activeEmployeeFilters.approvalStatus==='已驳回'?'selected':''}>已驳回</option><option ${activeEmployeeFilters.approvalStatus==='通过'?'selected':''}>通过</option></select></label><label>当前审批人<input data-employee-filter="currentApprover" placeholder="请输入审批人" value="${escapeHtml(activeEmployeeFilters.currentApprover)}"></label><div class="batch-employee-filter-actions"><button class="primary" data-employee-search type="button">查询</button><button data-employee-reset type="button">重置</button></div></div></section><section class="batch-detail-panel batch-employee-panel"><div class="batch-employee-toolbar batch-list-heading"><div class="batch-detail-overview"><span><b>调薪人数</b><strong>${rows.length} 人</strong></span><span><b>目标年收增长总额</b><strong>${growth.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}</strong></span></div><div class="batch-employee-toolbar-actions">${actions}</div></div><div class="batch-employee-table-box"><table class="batch-employee-table"><colgroup>${Array.from({length:24},()=>'<col>').join('')}</colgroup><thead><tr><th colspan="7">基础信息</th><th colspan="7">当前员工薪资</th><th colspan="7">调整后薪资</th><th colspan="2">调整前后薪资变化</th><th rowspan="2">操作</th></tr><tr><th><input type="checkbox" data-select-all ${allSelected?'checked':''} aria-label="全选当前筛选结果"></th><th>工号</th><th>姓名</th><th>调整部门</th><th>调薪原因</th><th>审批状态</th><th>当前审批人</th>${salaryFields.map(field=>`<th>${field[2]}</th>`).join('')}${salaryFields.map(field=>`<th>${field[2]}</th>`).join('')}<th>目标年收变化</th><th>年收调整幅度</th></tr></thead><tbody>${rows.length?rows.map(employee=>`<tr><td><input type="checkbox" data-employee-select="${employee.id}" ${selectedEmployeeIds.has(employee.id)?'checked':''} aria-label="选择${escapeHtml(employee.name)}"></td><td>${escapeHtml(employee.employeeNo)}</td><td>${escapeHtml(employee.name)}</td><td>${escapeHtml(leafDepartment(employee.department))}</td><td>${renderReasonCell(record,employee)}</td><td><span class="status ${employee.approvalStatus==='已驳回'?'rejected':employee.approvalStatus==='通过'?'done':employee.approvalStatus==='待提交'?'withdraw':'progress'}">${escapeHtml(employee.approvalStatus)}</span></td><td>${escapeHtml(record.status==='进行中'&&employee.approvalStatus==='审批中'?employee.currentApprover:'--')}</td>${salaryFields.map(field=>`<td>${escapeHtml(employee[field[0]])}</td>`).join('')}${salaryFields.map(field=>`<td>${renderSalaryCell(employee,field[0],field[1],field[2],field[3])}</td>`).join('')}<td>${escapeHtml(employee.annualChange)}</td><td>${escapeHtml(employee.annualChangeRate)}</td><td class="batch-employee-operation">${employeeActions(record,employee)}</td></tr>`).join(''):'<tr><td colspan="24" class="batch-detail-empty">暂无符合条件的员工</td></tr>'}</tbody></table></div></section></section>`;
+    host.querySelector('[data-employee-search]').onclick=()=>{activeEmployeeFilters=Object.fromEntries([...host.querySelectorAll('[data-employee-filter]')].map(field=>[field.dataset.employeeFilter,field.value.trim()]));selectedEmployeeIds=new Set([...selectedEmployeeIds].filter(id=>record.employees.some(employee=>employee.id===id)));renderDetail()};host.querySelector('[data-employee-reset]').onclick=()=>{activeEmployeeFilters={employeeNo:'',name:'',department:'',reason:'',approvalStatus:'',currentApprover:''};selectedEmployeeIds=new Set();renderDetail()};host.querySelector('[data-select-all]').onchange=event=>{rows.forEach(employee=>event.target.checked?selectedEmployeeIds.add(employee.id):selectedEmployeeIds.delete(employee.id));renderDetail()};host.querySelectorAll('[data-employee-select]').forEach(input=>input.onchange=()=>{input.checked?selectedEmployeeIds.add(input.dataset.employeeSelect):selectedEmployeeIds.delete(input.dataset.employeeSelect)});host.querySelectorAll('[data-reason-input]').forEach(input=>input.onchange=()=>{const employee=record.employees.find(item=>item.id===input.dataset.reasonInput);if(employee){employee.reason=input.value;feedback('调薪原因已更新')}});const updateSalary=input=>{const employee=record.employees.find(item=>item.id===input.dataset.employeeId);if(!employee)return;employee[input.dataset.salaryInput]=input.value;if(input.dataset.salaryInput!=='afterMonthly'&&['afterBasic','afterPosition','afterPerformance'].includes(input.dataset.salaryInput))employee.afterMonthly=(normalizeAmount(employee.afterBasic)+normalizeAmount(employee.afterPosition)+normalizeAmount(employee.afterPerformance)).toFixed(2);recalculateEmployee(employee);const row=input.closest('tr');const monthlyInput=row.querySelector('[data-salary-input="afterMonthly"]');if(monthlyInput&&monthlyInput!==input)monthlyInput.value=employee.afterMonthly;const beforeKey=input.dataset.salaryInput.replace('after','before');input.classList.toggle('changed',employee[input.dataset.salaryInput]!==employee[beforeKey]);if(monthlyInput)monthlyInput.classList.toggle('changed',normalizeAmount(employee.afterMonthly)!==normalizeAmount(employee.beforeMonthly));row.querySelectorAll('td')[18].textContent=employee.annualChange;row.querySelectorAll('td')[19].textContent=employee.annualChangeRate;updateDetailOverview(record)};host.querySelectorAll('[data-salary-input]').forEach(input=>{input.oninput=()=>updateSalary(input);input.onchange=()=>updateSalary(input)});host.querySelectorAll('[data-employee-action]').forEach(button=>button.onclick=()=>handleEmployeeAction(record,button.dataset.employeeId,button.dataset.employeeAction));host.querySelectorAll('[data-detail-action]').forEach(button=>button.onclick=()=>handleDetailAction(button.dataset.detailAction));
+  };
+  const showDetail = record => { selectedRecord=record; selectedEmployeeIds=new Set(); activeEmployeeFilters={employeeNo:'',name:'',department:'',reason:'',approvalStatus:'',currentApprover:''}; setDetailMode(true); renderDetail(); };
+  const showAddEmployeeModal = record => {
+    let filters={organization:'',name:'',status:'',position:''};
+    const selected=new Set();
+    const renderCandidates=dialog=>{
+      const existing=new Set(record.employees.map(employee=>employee.employeeNo));
+      const candidates=employeeDirectory.filter(employee=>(!filters.organization||employee.organization===filters.organization)&&(!filters.name||employee.name.includes(filters.name))&&(!filters.status||employee.status===filters.status)&&(!filters.position||employee.position.includes(filters.position)));
+      dialog.mask.querySelector('[data-add-results]').innerHTML=candidates.length?candidates.map(employee=>`<tr><td><input type="checkbox" data-add-checkbox="${employee.employeeNo}" ${selected.has(employee.employeeNo)?'checked':''} ${existing.has(employee.employeeNo)?'disabled':''}></td><td>${escapeHtml(employee.name)}</td><td>${escapeHtml(employee.employeeNo)}</td><td>${escapeHtml(employee.departmentLevels[0]||'')}</td><td>${escapeHtml(employee.departmentLevels[2]||'')}</td><td>${escapeHtml(employee.departmentLevels[3]||'')}</td><td>${escapeHtml(employee.departmentLevels[4]||'')}</td><td>${escapeHtml(employee.departmentLevels[5]||'')}</td><td>${escapeHtml(employee.position||'')}</td></tr>`).join(''):'<tr><td colspan="9" class="batch-detail-empty">暂无符合条件的人员</td></tr>';
+      dialog.mask.querySelectorAll('[data-add-checkbox]').forEach(input=>input.onchange=()=>input.checked?selected.add(input.dataset.addCheckbox):selected.delete(input.dataset.addCheckbox));
+    };
+    const body=`<div class="batch-add-filter-grid"><label>组织/部门<select data-add-filter="organization"><option value="">全部</option>${regions.map(item=>`<option>${item}</option>`).join('')}</select></label><label>姓名<input data-add-filter="name" placeholder="请输入姓名"></label><label>人员状态<select data-add-filter="status"><option value="">全部</option><option>在职</option><option>离职</option><option>停用</option></select></label><label>职位<input data-add-filter="position" placeholder="请输入职位"></label><div class="batch-add-filter-actions"><button class="primary" type="button" data-add-search>查询</button><button type="button" data-add-reset>重置</button></div></div><div class="batch-add-table-box"><table class="batch-add-table"><thead><tr><th></th><th>姓名</th><th>工号</th><th>一级部门</th><th>三级部门</th><th>四级部门</th><th>五级部门</th><th>六级部门</th><th>职位</th></tr></thead><tbody data-add-results></tbody></table></div><p class="error" data-add-error hidden>请选择至少一名人员。</p>`;
+    const dialog=modal('添加人员',body,'<button type="button" data-close>取消</button><button class="primary" type="button" data-add-confirm>确定</button>','batch-add-modal wide');
+    const readFilters=()=>{filters=Object.fromEntries([...dialog.mask.querySelectorAll('[data-add-filter]')].map(field=>[field.dataset.addFilter,field.value.trim()]));renderCandidates(dialog)};
+    dialog.mask.querySelector('[data-add-search]').onclick=readFilters;
+    dialog.mask.querySelector('[data-add-reset]').onclick=()=>{dialog.mask.querySelectorAll('[data-add-filter]').forEach(field=>field.value='');filters={organization:'',name:'',status:'',position:''};renderCandidates(dialog)};
+    dialog.mask.querySelector('[data-add-confirm]').onclick=()=>{if(!selected.size){dialog.mask.querySelector('[data-add-error]').hidden=false;return}const existing=new Set(record.employees.map(employee=>employee.employeeNo));[...selected].filter(employeeNo=>!existing.has(employeeNo)).forEach((employeeNo,index)=>{const source=employeeDirectory.find(employee=>employee.employeeNo===employeeNo);if(source)record.employees.push(buildEmployeeFromDirectory(source,record,index))});dialog.close();renderDetail();feedback('人员添加成功')};
+    renderCandidates(dialog);
+  };
+  const employeeById=(record,id)=>record.employees.find(employee=>employee.id===id);
+  const handleEmployeeAction=(record,id,action)=>{
+    const employee=employeeById(record,id);
+    if(!employee)return;
+    if(action==='view'){
+      const body=`<div class="batch-detail-grid"><div class="batch-detail-field"><span class="batch-detail-label">姓名</span><div class="batch-detail-value">${escapeHtml(employee.name)}</div></div><div class="batch-detail-field"><span class="batch-detail-label">工号</span><div class="batch-detail-value">${escapeHtml(employee.employeeNo)}</div></div><div class="batch-detail-field"><span class="batch-detail-label">调整部门</span><div class="batch-detail-value">${escapeHtml(leafDepartment(employee.department))}</div></div><div class="batch-detail-field"><span class="batch-detail-label">审批状态</span><div class="batch-detail-value">${escapeHtml(employee.approvalStatus)}</div></div><div class="batch-detail-field"><span class="batch-detail-label">当前审批人</span><div class="batch-detail-value">${escapeHtml(employee.currentApprover)}</div></div><div class="batch-detail-field"><span class="batch-detail-label">目标年收变化</span><div class="batch-detail-value">${escapeHtml(employee.annualChange)}</div></div></div>`;
+      modal('查看员工调薪信息',body,'<button type="button" data-close>关闭</button>','batch-detail-modal');
+      return;
+    }
+    if(action==='remind'){showApprovalBatchModal(record,'remindAll',[employee]);return}
+    if(action==='transfer'){showApprovalBatchModal(record,'transferAll',[employee]);return}
+    if(action==='withdraw'){showConfirmModal('确认撤回？','撤回后流程会回到自己，可以再次提交',()=>{employee.approvalStatus='已撤回';employee.currentApprover='--';selectedEmployeeIds.delete(employee.id);renderDetail();feedback('已撤回该员工审批')});return}
+    if(action==='delete'&&confirm(`确认删除${employee.name}的调薪记录？`)){record.employees=record.employees.filter(item=>item.id!==id);renderDetail();feedback('已删除员工调薪记录')}
+  };
+  const showConfirmModal=(title,message,onConfirm,confirmText='确认')=>{
+    const body=`<div class="batch-confirm-content"><div class="batch-confirm-icon">!</div><p class="batch-confirm-copy">${message}</p></div>`;
+    const dialog=modal(title,body,'<button type="button" data-close>取消</button><button class="primary" type="button" data-confirm-action>'+confirmText+'</button>','batch-confirm-modal');
+    dialog.mask.querySelector('[data-confirm-action]').onclick=()=>{onConfirm();dialog.close()};
+    return dialog;
+  };
+  const selectedApprovalEmployees=record=>record.employees.filter(employee=>selectedEmployeeIds.has(employee.id)&&employee.approvalStatus==='审批中');
+  const showApprovalBatchModal=(record,action,forcedEmployees=null)=>{
+    const eligible=forcedEmployees||selectedApprovalEmployees(record);
+    if(!eligible.length){feedback(selectedEmployeeIds.size?'请选择审批中的员工':'请先勾选要操作的员工',true);return}
+    if(action==='remindAll'){
+      const count=eligible.length;
+      showConfirmModal('确认催办？',`是否给所选流程的当前审批人发送催办提醒？<span class="batch-confirm-count">已选择 ${count} 名审批人员</span>`,()=>feedback(`已催办${count}名员工`));
+      return;
+    }
+    const body=`<div class="batch-transfer-targets"><span class="batch-transfer-label">已选择人员</span><div class="batch-transfer-tags">${eligible.map(employee=>`<span class="batch-transfer-tag">${escapeHtml(employee.name)}（${escapeHtml(employee.employeeNo)}）</span>`).join('')}</div></div><label class="batch-transfer-field"><span class="batch-transfer-label required">更改为</span><select multiple data-transfer-approver size="3"><option>陈南</option><option>王雪红</option><option>李莉</option><option>赵宁</option></select></label><label class="batch-transfer-field"><span class="batch-transfer-label required">转交原因</span><textarea maxlength="2000" data-transfer-reason placeholder="请输入转交原因"></textarea><span class="batch-transfer-counter" data-transfer-counter>0 / 2000</span></label><p class="error" data-transfer-error hidden>请选择新的审批人员。</p>`;
+    const dialog=modal('转交',body,'<button type="button" data-close>取消</button><button class="primary" type="button" data-confirm-transfer>确定</button>','batch-transfer-modal');
+    const reason=dialog.mask.querySelector('[data-transfer-reason]'); const counter=dialog.mask.querySelector('[data-transfer-counter]');
+    reason.oninput=()=>{counter.textContent=`${reason.value.length} / 2000`};
+    dialog.mask.querySelector('[data-confirm-transfer]').onclick=()=>{const approver=dialog.mask.querySelector('[data-transfer-approver]').value;if(!approver){dialog.mask.querySelector('[data-transfer-error]').hidden=false;return}eligible.forEach(employee=>{employee.currentApprover=approver});dialog.close();renderDetail();feedback(`已转交${eligible.length}名员工`)};
+  };
+  const handleDetailAction = action => {
+    const record=selectedRecord;
+    if(!record)return;
+    if(action==='submit'){
+      showConfirmModal('确认提交审批？','提交后活动将进入进行中状态，员工将进入审批流程。',()=>{record.status='进行中';record.employees.forEach((employee,index)=>{employee.approvalStatus=['审批中','已撤回','已驳回','通过'][index%4];employee.currentApprover=employee.approvalStatus==='审批中'?'陈南':'--'});selectedEmployeeIds=new Set();renderDetail();feedback('已提交审批，活动进入进行中状态')});
+      return
+    }
+    if(action==='exportEmployees'||action==='exportData'){
+      downloadCsv(`${record.title}-${action==='exportEmployees'?'人员':'数据'}.csv`,['工号','姓名','调整部门','调薪原因','审批状态','当前审批人','当前薪酬制度','当前成本归属','当前基本工资标准','当前岗位工资标准','当前绩效工资标准','当前日工资标准','当前综合月薪','调整后薪酬制度','调整后成本归属','调整后基本工资标准','调整后岗位工资标准','调整后绩效工资标准','调整后日工资标准','调整后综合月薪','目标年收变化','年收调整幅度'],record.employees.map(employee=>[employee.employeeNo,employee.name,leafDepartment(employee.department),employee.reason,employee.approvalStatus,employee.approvalStatus==='审批中'?employee.currentApprover:'--',employee.beforeSalarySystem,employee.beforeCostOwnership,employee.beforeBasic,employee.beforePosition,employee.beforePerformance,employee.beforeDaily,employee.beforeMonthly,employee.afterSalarySystem,employee.afterCostOwnership,employee.afterBasic,employee.afterPosition,employee.afterPerformance,employee.afterDaily,employee.afterMonthly,employee.annualChange,employee.annualChangeRate]));
+      feedback('导出文件已生成');return
+    }
+    if(action==='add'){showAddEmployeeModal(record);return}
+    if(action==='remove'){const ids=[...selectedEmployeeIds].filter(id=>record.employees.some(employee=>employee.id===id));if(!ids.length){feedback('请先勾选要移除的员工',true);return}showConfirmModal('确认移除？',`确认移除选中的 <strong>${ids.length}</strong> 名员工？`,()=>{record.employees=record.employees.filter(employee=>!ids.includes(employee.id));selectedEmployeeIds=new Set();renderDetail();feedback('已移除所选员工')});return}
+    if(action==='remindAll'||action==='transferAll'){showApprovalBatchModal(record,action);return}
+    if(action==='import'){showImportModal(record)}
+  };
+  const showImportModal = record => {
+    const headers=['工号','姓名','调整部门','调薪原因','当前薪酬制度','当前成本归属','当前基本工资标准','当前岗位工资标准','当前绩效工资标准','当前日工资标准','当前综合月薪','调整后薪酬制度','调整后成本归属','调整后基本工资标准','调整后岗位工资标准','调整后绩效工资标准','调整后日工资标准','调整后综合月薪'];
+    const body=`<div class="batch-import-steps"><div class="batch-import-step active"><b>1</b><span>下载模板</span></div><div class="batch-import-step"><b>2</b><span>上传文件</span></div><div class="batch-import-step"><b>3</b><span>确认上传</span></div></div><div class="batch-import-actions"><button type="button" data-download-template>下载Excel模板</button><label class="batch-upload-file"><input type="file" accept=".xlsx,.xls" data-import-file><span>选择Excel文件</span></label><span class="batch-file-name" data-import-file-name>未选择文件</span></div><p class="batch-import-hint">请先下载模板并按模板字段填写，上传后校验通过才会替换当前员工数据。</p><p class="error" data-import-error hidden></p>`;
+    const dialog=modal('导入数据',body,'<button type="button" data-close>取消</button><button class="primary" type="button" data-confirm-import>确认上传数据</button>','batch-import-modal wide');
+    let pendingEmployees=null;
+    const setError=message=>{const error=dialog.mask.querySelector('[data-import-error]');error.textContent=message;error.hidden=!message};
+    dialog.mask.querySelector('[data-download-template]').onclick=()=>{if(!window.XLSX){setError('Excel组件加载失败，请检查网络后重试。');return}const sheet=XLSX.utils.aoa_to_sheet([headers]);const workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,sheet,'批量调薪人员');XLSX.writeFile(workbook,'批量调薪导入模板.xlsx')};
+    dialog.mask.querySelector('[data-import-file]').onchange=async event=>{const file=event.target.files[0];if(!file)return;dialog.mask.querySelector('[data-import-file-name]').textContent=file.name;setError('');if(!window.XLSX){setError('Excel组件加载失败，请检查网络后重试。');return}try{const workbook=XLSX.read(await file.arrayBuffer(),{type:'array'});const rows=XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]],{header:1,defval:''});if(!rows.length||rows[0].map(String).join('|')!==headers.join('|')){setError('模板表头不匹配，请使用下载的模板文件。');return}const dataRows=rows.slice(1).filter(row=>row.some(value=>String(value).trim()!==''));const seen=new Set();const invalid=dataRows.findIndex(row=>{const values=row.slice(0,18).map(value=>String(value).trim());const numeric=[6,7,8,9,10,13,14,15,16,17].every(index=>values[index]!==''&&!Number.isNaN(Number(values[index])));const duplicate=seen.has(values[0]);if(values[0])seen.add(values[0]);return values.length<18||values.slice(0,4).some(value=>!value)||!numeric||duplicate});if(invalid>=0){setError(`第${invalid+2}行数据不完整、金额格式错误或工号重复。`);return}pendingEmployees=dataRows.map((row,index)=>{const values=row.slice(0,18).map(value=>String(value).trim());const beforeAnnual=(normalizeAmount(values[6])+normalizeAmount(values[7])+normalizeAmount(values[8]))*12;const afterAnnual=(normalizeAmount(values[13])+normalizeAmount(values[14])+normalizeAmount(values[15]))*12;return recalculateEmployee({id:makeId('employee'),employeeNo:values[0],name:values[1],department:values[2],departmentLevels:values[2].split(' / '),organization:values[2].split(' / ')[0],status:'在职',position:'待维护',reason:values[3],approvalStatus:record.status==='进行中'?'审批中':'待提交',currentApprover:record.status==='进行中'?'陈南':'--',beforeSalarySystem:values[4],beforeCostOwnership:values[5],beforeBasic:values[6],beforePosition:values[7],beforePerformance:values[8],beforeDaily:values[9],beforeMonthly:values[10],afterSalarySystem:values[11],afterCostOwnership:values[12],afterBasic:values[13],afterPosition:values[14],afterPerformance:values[15],afterDaily:values[16],afterMonthly:values[17],beforeAnnual:beforeAnnual.toFixed(2),afterAnnual:afterAnnual.toFixed(2),effectiveDate:record.effectiveDate})});dialog.mask.querySelectorAll('.batch-import-step').forEach(step=>step.classList.add('done'));dialog.mask.querySelector('.batch-import-step:last-child').classList.add('active');setError('文件校验通过，请点击“确认上传数据”。')}catch(error){pendingEmployees=null;setError('Excel文件解析失败，请重新选择有效的.xlsx文件。')}};
+    dialog.mask.querySelector('[data-confirm-import]').onclick=()=>{if(!pendingEmployees){setError('请先选择并上传校验通过的Excel文件。');return}record.employees=pendingEmployees;dialog.close();renderDetail();feedback('数据导入成功')};
+  };
+  host.addEventListener('click',event=>{const button=event.target.closest('[data-detail-action]');if(button&&button.dataset.detailAction==='remind')feedback('已发送催办提醒');if(button&&button.dataset.detailAction==='transfer')feedback('已打开转交设置')});
+  renderList();
+})();
+</script><script>
+(() => {
+  const host = document.querySelector('.adjustment-subview[data-adjustment-view="batch"]');
+  if (!host) return;
+  const viewIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5.5 9.5-5.5 9.5 5.5 9.5 5.5-3.5 5.5-9.5 5.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  const deleteIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7l1-3h4l1 3"/></svg>';
+  let decorating = false;
+  const decorateOperationCells = () => {
+    if (decorating) return;
+    decorating = true;
+    host.querySelectorAll('.batch-adjustment-table tbody tr').forEach(row => {
+      const operationCell = row.lastElementChild;
+      const oldDeleteButton = operationCell?.querySelector('[data-list-delete]');
+      const recordId = operationCell?.closest('tr')?.querySelector('[data-view-record]')?.dataset.viewRecord;
+      if (!operationCell || !recordId || operationCell.querySelector('[data-list-view]')) return;
+      const status = row.cells[5]?.textContent.trim();
+      const viewButton = document.createElement('button');
+      viewButton.className = 'batch-row-action';
+      viewButton.type = 'button';
+      viewButton.title = '查看';
+      viewButton.setAttribute('aria-label', '查看');
+      viewButton.dataset.listView = recordId;
+      viewButton.innerHTML = viewIcon;
+      const deleteButton = oldDeleteButton || document.createElement('button');
+      deleteButton.dataset.listDelete = recordId;
+      deleteButton.className = `batch-row-action${status === '未开始' ? ' danger' : ''}`;
+      deleteButton.type = 'button';
+      deleteButton.innerHTML = deleteIcon;
+      deleteButton.title = status === '未开始' ? '删除' : '删除（不可用）';
+      deleteButton.setAttribute('aria-label', deleteButton.title);
+      deleteButton.disabled = status !== '未开始';
+      const actions = document.createElement('div');
+      actions.className = 'batch-row-actions';
+      actions.append(viewButton, deleteButton);
+      operationCell.replaceChildren(actions);
+    });
+    decorating = false;
+  };
+  host.addEventListener('click', event => {
+    const viewButton = event.target.closest('[data-list-view]');
+    if (!viewButton) return;
+    host.querySelector(`[data-view-record="${viewButton.dataset.listView}"]`)?.click();
+  });
+  new MutationObserver(decorateOperationCells).observe(host, {childList:true, subtree:true});
+  decorateOperationCells();
+})();
+</script><style>
+.batch-detail-header{display:grid;gap:12px;padding:16px 18px;border:1px solid #dfe5ee;border-radius:7px;background:linear-gradient(180deg,#fff 0,#f8faff 100%);box-shadow:0 1px 4px rgba(31,45,61,.035)}
+.batch-detail-heading{display:flex;align-items:center;gap:12px;padding-bottom:12px;border-bottom:1px solid #e7ebf2}
+.batch-detail-title{font-size:18px}
+.batch-detail-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;color:#3d4656}
+.batch-detail-meta span{display:flex;flex-direction:column;gap:5px;min-height:40px;padding:0 16px;border-right:1px solid #e7ebf2}
+.batch-detail-meta span:first-child{padding-left:0}
+.batch-detail-meta span:last-child{padding-right:0;border-right:0}
+.batch-detail-meta b{color:#8993a4;font-size:12px;font-weight:400}
+.batch-summary-panel{padding:16px 18px}
+.batch-employee-filters{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px}
+.batch-employee-filter-actions{grid-column:4;justify-content:flex-end}
+.batch-employee-panel{padding:14px 16px}
+.batch-list-heading{align-items:center}
+.batch-detail-overview{display:flex;align-items:center;gap:28px}
+.batch-detail-overview span{display:flex;align-items:baseline;gap:8px;padding-right:28px;border-right:1px solid #e7ebf2}
+.batch-detail-overview span:last-child{padding-right:0;border-right:0}
+.batch-detail-overview b{color:#8993a4;font-size:12px;font-weight:400}
+.batch-detail-overview strong{color:#273142;font-size:18px;font-weight:600}
+.batch-employee-table-box{position:relative;overflow:auto;border:1px solid #cfd7e3;border-radius:5px}
+.batch-employee-table{width:100%;min-width:2162px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.batch-employee-table col:nth-child(1){width:104px}.batch-employee-table col:nth-child(2){width:82px}.batch-employee-table col:nth-child(3){width:150px}.batch-employee-table col:nth-child(4){width:100px}.batch-employee-table col:nth-child(5){width:110px}.batch-employee-table col:nth-child(6){width:110px}
+.batch-employee-table col:nth-child(7),.batch-employee-table col:nth-child(8),.batch-employee-table col:nth-child(9),.batch-employee-table col:nth-child(10),.batch-employee-table col:nth-child(11),.batch-employee-table col:nth-child(12),.batch-employee-table col:nth-child(13),.batch-employee-table col:nth-child(14),.batch-employee-table col:nth-child(15),.batch-employee-table col:nth-child(16){width:118px}
+.batch-employee-table col:nth-child(17){width:130px}.batch-employee-table col:nth-child(18){width:110px}.batch-employee-table col:nth-child(19){width:86px}
+.batch-employee-table th,.batch-employee-table td{height:44px;padding:0 10px;border-right:1px solid #e1e6ee;border-bottom:1px solid #e1e6ee;text-align:left;vertical-align:middle}
+.batch-employee-table th{height:40px;text-align:center;color:#3d4656;background:#f4f7fc;font-weight:600}
+.batch-employee-table thead tr:first-child th{background:#e9eff8;border-bottom:1px solid #cfd7e3}
+.batch-employee-table td{color:#4d596c;background:#fff}
+.batch-employee-table tbody tr:hover td{background:#fbfcff}
+.batch-employee-table th:nth-child(1),.batch-employee-table td:nth-child(1){position:sticky;left:0;z-index:5;background:#f8fbff}
+.batch-employee-table th:nth-child(2),.batch-employee-table td:nth-child(2){position:sticky;left:104px;z-index:5;background:#f8fbff}
+.batch-employee-table th:nth-child(3),.batch-employee-table td:nth-child(3){position:sticky;left:186px;z-index:5;background:#f8fbff}
+.batch-employee-table th:nth-child(4),.batch-employee-table td:nth-child(4){position:sticky;left:336px;z-index:5;background:#f8fbff}
+.batch-employee-table th:nth-child(5),.batch-employee-table td:nth-child(5){position:sticky;left:436px;z-index:5;background:#f8fbff}
+.batch-employee-table th:nth-child(6),.batch-employee-table td:nth-child(6){position:sticky;left:546px;z-index:5;background:#f8fbff;box-shadow:8px 0 9px -9px rgba(42,57,80,.45)}
+.batch-employee-table thead th:nth-child(1),.batch-employee-table thead th:nth-child(2),.batch-employee-table thead th:nth-child(3),.batch-employee-table thead th:nth-child(4),.batch-employee-table thead th:nth-child(5),.batch-employee-table thead th:nth-child(6){background:#e9eff8}
+.batch-employee-table thead tr:first-child th:first-child{position:sticky;left:0;z-index:7}
+.batch-employee-table th:last-child,.batch-employee-table td:last-child{position:sticky;right:0;z-index:6;background:#fff;box-shadow:-8px 0 9px -9px rgba(42,57,80,.45);text-align:center}
+.batch-employee-table thead th:last-child{z-index:8;background:#e9eff8}
+.batch-employee-table tbody tr:hover td:nth-child(1),.batch-employee-table tbody tr:hover td:nth-child(2),.batch-employee-table tbody tr:hover td:nth-child(3),.batch-employee-table tbody tr:hover td:nth-child(4),.batch-employee-table tbody tr:hover td:nth-child(5),.batch-employee-table tbody tr:hover td:nth-child(6),.batch-employee-table tbody tr:hover td:last-child{background:#f3f7fd}
+.batch-employee-table tr:last-child td{border-bottom:0}
+@media(max-width:1000px){.batch-detail-meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 0}.batch-detail-meta span:nth-child(2){border-right:0}.batch-detail-meta span:nth-child(3){padding-left:0}.batch-employee-filter-actions{grid-column:auto}}
+@media(max-width:700px){.batch-detail-meta{grid-template-columns:1fr}.batch-detail-meta span,.batch-detail-meta span:nth-child(2),.batch-detail-meta span:nth-child(3){padding:0;border-right:0}.batch-detail-overview{align-items:flex-start;flex-direction:column;gap:10px}.batch-detail-overview span{padding:0;border-right:0}.batch-employee-filters{grid-template-columns:1fr}}
+</style><style>
+.batch-employee-table{width:100%;min-width:2032px}
+.batch-employee-table col:nth-child(1){width:94px}.batch-employee-table col:nth-child(2){width:72px}.batch-employee-table col:nth-child(3){width:128px}.batch-employee-table col:nth-child(4){width:104px}.batch-employee-table col:nth-child(5),.batch-employee-table col:nth-child(6){width:104px}
+.batch-employee-table col:nth-child(n+7):nth-child(-n+16){width:112px}.batch-employee-table col:nth-child(17){width:125px}.batch-employee-table col:nth-child(18){width:105px}.batch-employee-table col:nth-child(19){width:76px}
+.batch-employee-table th,.batch-employee-table td{padding:0 8px;text-align:center}.batch-employee-table td:nth-child(1),.batch-employee-table td:nth-child(3),.batch-employee-table td:nth-child(4){text-align:left}.batch-employee-table .batch-salary-input{width:96px;height:30px;padding:0 6px;text-align:right}.batch-employee-table .batch-salary-input.changed,.batch-employee-table .batch-salary-value.changed{border-color:#a9c4e8;background:#f5f9ff;box-shadow:inset 3px 0 0 #6b9fe8;color:#315f9f}.batch-employee-table .batch-salary-input.changed:focus{border-color:#6b9fe8;box-shadow:inset 3px 0 0 #6b9fe8,0 0 0 2px rgba(107,159,232,.16)}.batch-salary-value{display:inline-flex;align-items:center;justify-content:flex-end;min-width:96px;height:30px;padding:0 6px;border:1px solid transparent;border-radius:4px;box-sizing:border-box}.batch-icon-action{min-width:28px;min-height:28px;padding:0;border:0;color:#e5484d;background:transparent}.batch-icon-action svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}.batch-icon-action:hover{border:0;color:#b4232a;background:#fff0f0}
+.batch-employee-table th:nth-child(2),.batch-employee-table td:nth-child(2){left:94px}.batch-employee-table th:nth-child(3),.batch-employee-table td:nth-child(3){left:166px}.batch-employee-table th:nth-child(4),.batch-employee-table td:nth-child(4){left:294px}.batch-employee-table th:nth-child(5),.batch-employee-table td:nth-child(5){left:398px}.batch-employee-table th:nth-child(6),.batch-employee-table td:nth-child(6){left:502px}
+.batch-add-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 14px;align-items:end;margin-bottom:14px}.batch-add-filter-grid label{color:#596579}.batch-add-filter-grid input,.batch-add-filter-grid select{display:block;margin-top:6px}.batch-add-filter-actions{display:flex;gap:8px;align-items:end}.batch-add-table-box{max-height:390px;overflow:auto;border:1px solid var(--line)}.batch-add-table{width:100%;min-width:860px;table-layout:fixed}.batch-add-table th,.batch-add-table td{height:40px;padding:0 8px;text-align:left}.batch-add-table th:first-child,.batch-add-table td:first-child{width:42px;text-align:center}.batch-add-table th:nth-child(2),.batch-add-table td:nth-child(2){width:80px}.batch-add-table th:nth-child(3),.batch-add-table td:nth-child(3){width:100px}.batch-add-table input{width:16px;height:16px}.batch-add-modal .modal-body,.batch-import-modal .modal-body{min-height:420px}.batch-import-steps{display:flex;align-items:center;gap:0;margin-bottom:24px}.batch-import-step{display:flex;align-items:center;gap:8px;color:#8993a4}.batch-import-step+.batch-import-step:before{content:'>';margin:0 18px;color:#c4cbd5}.batch-import-step b{display:grid;width:24px;height:24px;place-items:center;border-radius:50%;color:#8993a4;background:#eef1f5}.batch-import-step.active,.batch-import-step.done{color:var(--primary)}.batch-import-step.active b,.batch-import-step.done b{color:#fff;background:var(--primary)}.batch-import-actions{display:flex;align-items:center;gap:12px;padding:20px;border:1px dashed #9dbcf5;border-radius:6px;background:#f7faff}.batch-upload-file{display:inline-flex;align-items:center;min-height:32px;padding:0 13px;border:1px solid var(--primary);border-radius:5px;color:#fff;background:var(--primary);cursor:pointer}.batch-upload-file input{display:none}.batch-upload-file:hover{background:#075ae8}.batch-file-name{color:#376fd1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:900px){.batch-add-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.batch-add-filter-grid{grid-template-columns:1fr}.batch-import-steps{align-items:flex-start;flex-direction:column;gap:10px}.batch-import-step+.batch-import-step:before{display:none}.batch-import-actions{align-items:stretch;flex-direction:column}}
+</style><style>
+.batch-employee-table{min-width:2510px}
+.batch-employee-table col:nth-child(1){width:44px}.batch-employee-table col:nth-child(2){width:94px}.batch-employee-table col:nth-child(3){width:72px}.batch-employee-table col:nth-child(4){width:128px}.batch-employee-table col:nth-child(5),.batch-employee-table col:nth-child(6),.batch-employee-table col:nth-child(7){width:104px}
+.batch-employee-table col:nth-child(n+8):nth-child(-n+21){width:110px}.batch-employee-table col:nth-child(22){width:125px}.batch-employee-table col:nth-child(23){width:105px}.batch-employee-table col:nth-child(24){width:90px}
+.batch-employee-table th:first-child,.batch-employee-table td:first-child{padding:0;text-align:center}.batch-employee-table input[type="checkbox"]{width:16px;height:16px;vertical-align:middle}
+.batch-employee-table .batch-salary-select{width:96px;height:30px;padding:0 5px;border:1px solid #dfe5ee;border-radius:4px;color:#4d596c;background:#fff}.batch-employee-table .batch-salary-select.changed{border-color:#a9c4e8;background:#f5f9ff;box-shadow:inset 3px 0 0 #6b9fe8;color:#315f9f}
+.batch-employee-table th:nth-child(1),.batch-employee-table td:nth-child(1){position:sticky;left:0;z-index:5}.batch-employee-table th:nth-child(2),.batch-employee-table td:nth-child(2){position:sticky;left:44px;z-index:5}.batch-employee-table th:nth-child(3),.batch-employee-table td:nth-child(3){position:sticky;left:138px;z-index:5}.batch-employee-table th:nth-child(4),.batch-employee-table td:nth-child(4){position:sticky;left:210px;z-index:5}.batch-employee-table th:nth-child(5),.batch-employee-table td:nth-child(5){position:sticky;left:338px;z-index:5}.batch-employee-table th:nth-child(6),.batch-employee-table td:nth-child(6){position:sticky;left:442px;z-index:5}.batch-employee-table th:nth-child(7),.batch-employee-table td:nth-child(7){position:sticky;left:546px;z-index:5;box-shadow:8px 0 9px -9px rgba(42,57,80,.45)}
+.batch-employee-table th:nth-child(1),.batch-employee-table th:nth-child(2),.batch-employee-table th:nth-child(3),.batch-employee-table th:nth-child(4),.batch-employee-table th:nth-child(5),.batch-employee-table th:nth-child(6),.batch-employee-table th:nth-child(7){background:#e9eff8}
+.batch-employee-table td:nth-child(1),.batch-employee-table td:nth-child(2),.batch-employee-table td:nth-child(3),.batch-employee-table td:nth-child(4),.batch-employee-table td:nth-child(5),.batch-employee-table td:nth-child(6),.batch-employee-table td:nth-child(7){background:#f8fbff}
+.batch-employee-table thead th:nth-child(7){background:#e9eff8}.batch-employee-table tbody tr:hover td:nth-child(1),.batch-employee-table tbody tr:hover td:nth-child(2),.batch-employee-table tbody tr:hover td:nth-child(3),.batch-employee-table tbody tr:hover td:nth-child(4),.batch-employee-table tbody tr:hover td:nth-child(5),.batch-employee-table tbody tr:hover td:nth-child(6),.batch-employee-table tbody tr:hover td:nth-child(7){background:#f3f7fd}
+</style><style>
+/* 仅员工列表承载宽表格的横向滚动，避免详情页整体被宽表格撑开。 */
+.content{overflow-x:hidden}
+.adjustment-subview.active,.batch-detail-view,.batch-detail-panel,.batch-employee-panel{min-width:0;max-width:100%}
+.batch-employee-table-box{max-width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain}
+.batch-employee-table{max-width:none}
+.batch-employee-table thead tr:nth-child(2) th:last-child{position:static;right:auto;z-index:1;background:#f4f7fc;box-shadow:none}
+.batch-employee-table thead tr:first-child th[rowspan="2"],
+.batch-employee-table tbody td.batch-employee-operation{position:sticky;right:0;z-index:8;background:#fff;box-shadow:-8px 0 9px -9px rgba(42,57,80,.45);text-align:center}
+.batch-employee-table thead tr:first-child th[rowspan="2"]{background:#e9eff8}
+.batch-employee-table tbody tr:hover td.batch-employee-operation{background:#f3f7fd}
+</style><style>
+.approval-todo-page{min-height:calc(100vh - 48px);margin:-10px;padding:10px;background:#f5f7fb}
+.approval-todo-page .approval-main-top{height:54px;display:flex;align-items:center;justify-content:flex-end;padding:0 16px;border-bottom:1px solid var(--line);background:#fff}
+.approval-header-icons{display:flex;align-items:center;gap:18px;color:#647084}
+.approval-header-icons button{min-height:28px;padding:0;border:0;color:inherit;background:transparent}
+.approval-header-icons b{display:inline-grid;min-width:18px;height:18px;margin-left:3px;place-items:center;border-radius:9px;color:#fff;background:#f05a5a;font-size:10px}
+.approval-sub-tabs{display:flex;align-items:center;gap:30px;height:48px;padding:0 20px;border-bottom:1px solid var(--line);background:#fff}
+.approval-sub-tabs button{min-height:48px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;color:#657286;background:transparent}
+.approval-sub-tabs button.active{border-bottom-color:var(--primary);color:var(--primary)}
+.approval-todo-card{margin-top:10px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}
+.approval-state-tabs{display:flex;align-items:center;height:54px;padding:0 20px;border-bottom:1px solid var(--line)}
+.approval-state-tabs button{min-height:34px;padding:0 14px;border:0;border-radius:4px;color:#697487;background:transparent}
+.approval-state-tabs button.active{color:var(--primary);background:var(--primary-soft);font-weight:600}
+.approval-filter-row{display:flex;gap:10px;padding:14px 20px;border-bottom:1px solid var(--line);background:#fbfcfe}
+.approval-filter-row button{min-height:32px;color:#657286;background:#fff}
+.approval-notice-list{padding:0 20px}
+.approval-notice-row{display:grid;grid-template-columns:38px minmax(0,1fr) 84px;gap:12px;align-items:center;min-height:76px;border-bottom:1px solid #eef1f5}
+.approval-notice-row:last-child{border-bottom:0}
+.approval-notice-avatar{display:grid;width:32px;height:32px;place-items:center;border-radius:50%;color:#fff;background:#5a8dee;font-size:13px}
+.approval-notice-row:nth-child(2) .approval-notice-avatar{background:#f3a126}
+.approval-notice-row:nth-child(3) .approval-notice-avatar{background:#25b978}
+.approval-notice-title{color:#303b4d;font-size:13px;line-height:1.5}
+.approval-notice-title strong{font-weight:600}
+.approval-notice-time{margin-top:5px;color:#9aa4b2;font-size:11px}
+.approval-notice-action{min-height:30px;padding:0;border:0;color:var(--primary);background:transparent}
+.approval-notice-action:hover{background:var(--primary-soft)}
+.approval-todo-empty{padding:56px 20px;color:#9aa4b2;text-align:center}
+.batch-approval-page{display:grid;gap:10px;min-width:0;margin:-10px;padding:10px;background:#f5f7fb}
+.batch-approval-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,220px) auto;gap:0;min-height:72px;padding:14px 18px;border:1px solid #dfe5ee;border-radius:7px;background:#fff}
+.batch-approval-title{display:flex;align-items:center;gap:10px;min-width:0;color:#273142;font-size:18px;font-weight:600}
+.batch-approval-title span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.batch-approval-summary-item{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 18px;border-left:1px solid #e7ebf2;color:#3d4656}
+.batch-approval-summary-item b{color:#8993a4;font-size:12px;font-weight:400}
+.batch-approval-summary-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding-left:18px;border-left:1px solid #e7ebf2}
+.batch-approval-panel{min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:7px;background:#fff;box-shadow:0 1px 4px rgba(31,45,61,.035)}
+.batch-approval-filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px 16px;align-items:end}
+.batch-approval-filters label{display:block;color:#596579;font-size:12px}
+.batch-approval-filters input,.batch-approval-filters select{display:block;width:100%;margin-top:6px}
+.batch-approval-filter-actions{display:flex;justify-content:flex-end;gap:8px;grid-column:1/-1}
+.batch-approval-table-box{width:100%;min-width:0;max-width:100%;overflow:auto;border:1px solid #cfd7e3;border-radius:5px}
+.batch-approval-table{width:2682px;min-width:2682px;table-layout:fixed;border-collapse:separate;border-spacing:0}
+.batch-approval-table th,.batch-approval-table td{height:44px;padding:0 8px;border-right:1px solid #e1e6ee;border-bottom:1px solid #e1e6ee;text-align:center;vertical-align:middle;white-space:nowrap}
+.batch-approval-table th{height:40px;color:#3d4656;background:#f4f7fc;font-weight:600}
+.batch-approval-table thead tr:first-child th{background:#e9eff8;border-bottom:1px solid #cfd7e3}
+.batch-approval-table td{color:#4d596c;background:#fff}
+.batch-approval-table tbody tr:hover td{background:#fbfcff}
+.batch-approval-table tbody td:nth-child(1),.batch-approval-table thead tr:first-child th:nth-child(1){position:sticky;left:0;z-index:5;background:#f8fbff}
+.batch-approval-table tbody td:nth-child(2),.batch-approval-table thead tr:first-child th:nth-child(2){position:sticky;left:104px;z-index:5;background:#f8fbff}
+.batch-approval-table tbody td:nth-child(3),.batch-approval-table thead tr:first-child th:nth-child(3){position:sticky;left:208px;z-index:5;background:#f8fbff}
+.batch-approval-table tbody td:nth-child(4),.batch-approval-table thead tr:first-child th:nth-child(4){position:sticky;left:336px;z-index:5;background:#f8fbff}
+.batch-approval-table tbody td:nth-child(5),.batch-approval-table thead tr:first-child th:nth-child(5){position:sticky;left:516px;z-index:5;background:#f8fbff}
+.batch-approval-table tbody td:last-child,.batch-approval-table thead tr:first-child th:last-child{position:sticky;right:0;z-index:6;background:#fff;box-shadow:-8px 0 9px -9px rgba(42,57,80,.45)}
+.batch-approval-table thead tr:first-child th:last-child{z-index:8;background:#e9eff8}
+.batch-approval-table .batch-approval-reject{display:inline-grid;width:28px;height:28px;place-items:center;padding:0;border:0;color:#e5484d;background:transparent}
+.batch-approval-table .batch-approval-reject:hover{color:#b4232a;background:#fff0f0}
+.batch-approval-table .batch-approval-reject svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+.batch-approval-empty{padding:40px 0;color:#9aa4b2;text-align:center}
+@media(max-width:1100px){.batch-approval-summary{grid-template-columns:1fr 1fr}.batch-approval-summary-actions{grid-column:1/-1;justify-content:flex-end;padding:12px 0 0;border-top:1px solid #e7ebf2;border-left:0}.batch-approval-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.batch-approval-summary{grid-template-columns:1fr 1fr}.batch-approval-title{grid-column:1/-1;padding-bottom:12px}.batch-approval-summary-item{padding:0 12px}.batch-approval-summary-item:first-of-type{border-left:0;padding-left:0}.batch-approval-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.batch-approval-summary{grid-template-columns:1fr}.batch-approval-title{grid-column:auto}.batch-approval-summary-item,.batch-approval-summary-item:first-of-type{padding:10px 0;border-top:1px solid #e7ebf2;border-left:0}.batch-approval-summary-actions{grid-column:auto;justify-content:flex-start}.batch-approval-filters{grid-template-columns:1fr}.batch-approval-filter-actions{grid-column:auto}}
+</style>
+<script>
+(() => {
+  const sidebar = document.querySelector('.sidebar');
+  const content = document.querySelector('.content');
+  if (!sidebar || !content) return;
+
+  const menuGroup = document.createElement('div');
+  menuGroup.className = 'menu-group';
+  menuGroup.textContent = '审批通知中心';
+  const menuItem = document.createElement('div');
+  menuItem.className = 'menu-item';
+  menuItem.dataset.view = 'approval-todo';
+  menuItem.textContent = '我的待办';
+  const salaryGroup = [...sidebar.querySelectorAll('.menu-group')].find(item => item.textContent.trim() === '我的薪酬');
+  salaryGroup?.before(menuGroup, menuItem);
+
+  const notices = [
+    ['批', '请审批：陈南提交的【批量调薪】2026年德国区仓储团队绩效调薪', '2026年11月22日 10:20:15'],
+    ['转', '请审批：王雪红转交的【批量调薪】2026年德国区仓储团队绩效调薪', '2026年11月22日 10:20:15'],
+    ['驳', '请处理：您提交的【批量调薪】2026年德国区仓储团队绩效调薪已被驳回！', '2026年11月22日 10:20:15'],
+    ['完', '请知悉：您提交的【批量调薪】2026年德国区仓储团队绩效调薪已审批完成；', '2026年11月22日 10:20:15'],
+    ['催', '【催办】请审批：陈南提醒您审批【批量调薪】2026年德国区仓储团队绩效调薪，感谢您的配合！', '2026年11月22日 10:20:15'],
+    ['转', '请处理：王小红的入职事项 准备办公电脑', '2026年07月22日 20:45'],
+    ['待', '请处理：王小伟的入职事项 准备办公电脑', '2026年07月22日 20:45'],
+    ['行', '请处理：请处理3个入职员工的入职事项', '2026年07月22日 20:40'],
+    ['W', '黄东升 转交的 WX-德国17845362999的调动申请', '2026年07月20日 16:19'],
+    ['W', '黄东升 转交的 WX-德国1784536184的调动申请', '2026年07月20日 16:17'],
+    ['W', '黄东升 转交的 WX-德国1784535944的调动申请', '2026年07月20日 16:13'],
+    ['黄', '黄东升 提交的 WX-德国1784257231的转正申请', '2026年07月17日 10:48'],
+    ['黄', '黄东升 提交的 WX-德国1784256790的转正申请', '2026年07月17日 10:41'],
+    ['黄', '黄东升 提交的 WX-德国1784256600的转正申请', '2026年07月17日 10:38'],
+    ['黄', '黄东升 转交的 WX-德国1784255545的转正申请', '2026年07月17日 10:20'],
+    ['黄', '你好，你的 WX-荷兰1784194803的转正申请 已撤回!', '2026年07月17日 09:13']
+  ];
+  const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const page = document.createElement('section');
+  page.className = 'view';
+  page.id = 'approval-todo';
+  page.setAttribute('aria-label', '审批通知中心 / 我的待办');
+  page.innerHTML = `
+    <div class="approval-todo-page">
+      <div class="approval-main-top">
+        <div class="approval-header-icons">
+          <button type="button" aria-label="搜索">⌕</button>
+          <button type="button" aria-label="语言">◉</button>
+          <button type="button" aria-label="消息">□<b>42</b></button>
+          <button type="button" aria-label="通知">○<b>38</b></button>
+          <button type="button" aria-label="用户">● 陈南</button>
+        </div>
+      </div>
+      <div class="approval-sub-tabs" role="tablist">
+        <button type="button">▦ 工作台</button>
+        <button type="button">▦ 我的出差</button>
+        <button type="button">▦ 我的通知</button>
+        <button class="active" type="button">▦ 我的待办</button>
+        <button type="button">▦ 我的审批</button>
+        <button type="button">▦ 我的申请</button>
+      </div>
+      <div class="approval-todo-card">
+        <div class="approval-state-tabs">
+          <button class="active" type="button">待处理(43)</button>
+          <button type="button">已处理</button>
+        </div>
+        <div class="approval-filter-row">
+          <button type="button">流程类型⌄</button>
+          <button type="button">发起人⌄</button>
+          <button type="button">消息内容⌄</button>
+          <button type="button">接收时间⌄</button>
+        </div>
+        <div class="approval-notice-list">
+          ${notices.map(([avatar, title, time]) => `
+            <div class="approval-notice-row">
+              <div class="approval-notice-avatar">${escapeHtml(avatar)}</div>
+              <div>
+                <div class="approval-notice-title">${escapeHtml(title)}</div>
+                <div class="approval-notice-time">${escapeHtml(time)}</div>
+              </div>
+              <button class="approval-notice-action" type="button">◔ 去处理</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>`;
+  content.querySelector('section.view:last-of-type')?.after(page) || content.append(page);
+
+  const handledNotices = new Set();
+  let approvalSourceRows = [];
+  let approvalRecordMeta = { title: '2026年德国区仓储团队绩效调薪', effectiveDate: '2026/09/01' };
+  let approvalNoticeIndex = 0;
+  const pageNames = { 'approval-todo': '审批通知中心 / 我的待办' };
+  const todoBatchNoticeIndexes = new Set([0, 1, 4]);
+  const rejectIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a5 5 0 0 1 5 5v2"/></svg>';
+  const showTodoNoticeList = () => {
+    const list = page.querySelector('.approval-notice-list');
+    if (!list) return;
+    list.innerHTML = notices.map(([avatar, title, time], index) => `
+      <div class="approval-notice-row${handledNotices.has(index) ? ' is-handled' : ''}">
+        <div class="approval-notice-avatar">${escapeHtml(avatar)}</div>
+        <div>
+          <div class="approval-notice-title">${escapeHtml(title)}</div>
+          <div class="approval-notice-time">${escapeHtml(time)}${handledNotices.has(index) ? ' · 已处理' : ''}</div>
+        </div>
+        <button class="approval-notice-action" type="button" data-notice-index="${index}" ${handledNotices.has(index) ? 'disabled' : ''}>${handledNotices.has(index) ? '已处理' : '◔ 去处理'}</button>
+      </div>
+    `).join('');
+    list.querySelectorAll('[data-notice-index]').forEach(button => {
+      button.addEventListener('click', () => {
+        const index = Number(button.dataset.noticeIndex);
+        if (todoBatchNoticeIndexes.has(index)) openBatchApproval(index);
+        else alert('已打开待办处理页面');
+      });
+    });
+  };
+  const showTodo = () => {
+    document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view === page));
+    document.querySelectorAll('.tab,.menu-item[data-view]').forEach(item => item.classList.toggle('active', item.dataset.view === 'approval-todo'));
+    document.querySelector('#pageName').textContent = pageNames['approval-todo'];
+    content.scrollTop = 0;
+    showTodoNoticeList();
+  };
+  menuItem.addEventListener('click', showTodo);
+  const readSourceRows = () => {
+    const host = document.querySelector('.adjustment-subview[data-adjustment-view="batch"]');
+    const table = host?.querySelector('.batch-employee-table');
+    if (!table) return;
+    const readCellValue = cell => {
+      const control = cell?.querySelector('select, input, textarea');
+      return control ? control.value.trim() : (cell?.textContent.trim() || '');
+    };
+    const title = host.querySelector('.batch-detail-title')?.textContent.trim();
+    if (title) approvalRecordMeta.title = title;
+    [...host.querySelectorAll('.batch-detail-meta span')].forEach(item => {
+      const label = item.querySelector('b')?.textContent.trim();
+      if (label === '生效日期') approvalRecordMeta.effectiveDate = item.textContent.replace(label, '').trim();
+    });
+    const rows = [...table.querySelectorAll('tbody tr')].filter(row => row.cells.length > 4);
+    approvalSourceRows = rows.map((row, index) => {
+      const cells = [...row.cells];
+      return {
+        employeeNo: readCellValue(cells[1]) || `zt92195${50 + index}`,
+        name: readCellValue(cells[2]) || `员工${index + 1}`,
+        department: readCellValue(cells[3]) || 'FBU财务部',
+        reason: readCellValue(cells[4]) || '绩效调薪',
+        beforeSalary: cells.slice(7, 14).map(readCellValue),
+        afterSalary: cells.slice(14, 21).map(readCellValue),
+        annualChange: readCellValue(cells[21]) || '0.00',
+        annualChangeRate: readCellValue(cells[22]) || '0.00%',
+        currentStatus: index === 0 ? '待处理' : '未到达'
+      };
+    });
+  };
+  const approvalRows = () => approvalSourceRows.map(row => ({...row}));
+  const renderBatchApproval = () => {
+    const host = document.querySelector('.adjustment-subview[data-adjustment-view="batch"]');
+    if (!host) return;
+    const rows = approvalRows();
+    host.innerHTML = `
+      <section class="batch-approval-page" aria-label="批量调薪审批处理">
+        <header class="batch-approval-summary">
+          <div class="batch-approval-title"><span>${escapeHtml(approvalRecordMeta.title)}</span></div>
+          <div class="batch-approval-summary-item"><b>生效日期</b><span>${escapeHtml(approvalRecordMeta.effectiveDate)}</span></div>
+          <div class="batch-approval-summary-actions">
+            <button type="button" data-approval-reject-all>驳回上一步</button>
+            <button class="primary" type="button" data-approval-pass>通过</button>
+          </div>
+        </header>
+        <section class="batch-approval-panel">
+          <div class="batch-approval-filters">
+            <label>工号<input data-approval-filter="employeeNo" placeholder="请输入工号"></label>
+            <label>姓名<input data-approval-filter="name" placeholder="请输入姓名"></label>
+            <label>调整部门<input data-approval-filter="department" placeholder="请输入部门"></label>
+            <label>调薪原因<select data-approval-filter="reason"><option value="">全部</option>${[...new Set(approvalSourceRows.map(row => row.reason).filter(Boolean))].map(reason => `<option value="${escapeHtml(reason)}">${escapeHtml(reason)}</option>`).join('')}</select></label>
+            <label>当前状态<select data-approval-filter="currentStatus"><option value="">全部</option><option value="待处理">待处理</option><option value="未到达">未到达</option></select></label>
+            <div class="batch-approval-filter-actions"><button class="primary" type="button" data-approval-search>查询</button><button type="button" data-approval-reset>重置</button></div>
+          </div>
+        </section>
+        <section class="batch-approval-panel">
+          <div class="batch-approval-table-box">
+            <table class="batch-approval-table">
+              <colgroup><col style="width:104px"><col style="width:104px"><col style="width:128px"><col style="width:180px"><col style="width:104px"><col style="width:120px"><col style="width:120px"><col style="width:130px"><col style="width:130px"><col style="width:130px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:120px"><col style="width:130px"><col style="width:130px"><col style="width:130px"><col style="width:120px"><col style="width:120px"><col style="width:130px"><col style="width:120px"><col style="width:72px"></colgroup>
+              <thead><tr><th rowspan="2">工号</th><th rowspan="2">姓名</th><th rowspan="2">调整部门</th><th rowspan="2">调薪原因</th><th rowspan="2">当前状态</th><th colspan="7">当前员工薪资</th><th colspan="7">调整后薪资</th><th colspan="2">调整前后薪资变化</th><th rowspan="2">操作</th></tr>
+              <tr><th>薪酬制度</th><th>成本归属</th><th>基本工资标准</th><th>岗位工资标准</th><th>绩效工资标准</th><th>日工资标准</th><th>综合月薪</th><th>薪酬制度</th><th>成本归属</th><th>基本工资标准</th><th>岗位工资标准</th><th>绩效工资标准</th><th>日工资标准</th><th>综合月薪</th><th>目标年收变化</th><th>年收调整幅度</th></tr></thead>
+              <tbody>${rows.length ? rows.map(row => `
+                <tr>
+                  <td>${escapeHtml(row.employeeNo)}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.department)}</td><td>${escapeHtml(row.reason)}</td>
+                  <td><span class="status ${row.currentStatus === '待处理' ? 'progress' : 'withdraw'}">${escapeHtml(row.currentStatus)}</span></td>
+                  ${row.beforeSalary.map(value => `<td>${escapeHtml(value)}</td>`).join('')}
+                  ${row.afterSalary.map(value => `<td>${escapeHtml(value)}</td>`).join('')}
+                  <td>${escapeHtml(row.annualChange)}</td><td>${escapeHtml(row.annualChangeRate)}</td>
+                  <td><button class="batch-approval-reject" type="button" data-approval-row-reject="${escapeHtml(row.employeeNo)}" title="驳回" aria-label="驳回">${rejectIcon}</button></td>
+                </tr>
+              `).join('') : '<tr><td colspan="22" class="batch-approval-empty">暂无符合条件的员工</td></tr>'}</tbody>
+            </table>
+          </div>
+        </section>
+      </section>`;
+    const filterRows = () => {
+      const values = Object.fromEntries([...host.querySelectorAll('[data-approval-filter]')].map(input => [input.dataset.approvalFilter, input.value.trim()]));
+      const filtered = approvalSourceRows.filter(row => (!values.employeeNo || row.employeeNo.includes(values.employeeNo)) && (!values.name || row.name.includes(values.name)) && (!values.department || row.department.includes(values.department)) && (!values.reason || row.reason.includes(values.reason)) && (!values.currentStatus || row.currentStatus === values.currentStatus));
+      const tableBody = host.querySelector('tbody');
+      tableBody.innerHTML = filtered.length ? filtered.map(row => `
+        <tr><td>${escapeHtml(row.employeeNo)}</td><td>${escapeHtml(row.name)}</td><td>${escapeHtml(row.department)}</td><td>${escapeHtml(row.reason)}</td><td><span class="status ${row.currentStatus === '待处理' ? 'progress' : 'withdraw'}">${escapeHtml(row.currentStatus)}</span></td>
+        ${row.beforeSalary.map(value => `<td>${escapeHtml(value)}</td>`).join('')}${row.afterSalary.map(value => `<td>${escapeHtml(value)}</td>`).join('')}<td>${escapeHtml(row.annualChange)}</td><td>${escapeHtml(row.annualChangeRate)}</td><td><button class="batch-approval-reject" type="button" data-approval-row-reject="${escapeHtml(row.employeeNo)}" title="驳回" aria-label="驳回">${rejectIcon}</button></td></tr>
+      `).join('') : '<tr><td colspan="22" class="batch-approval-empty">暂无符合条件的员工</td></tr>';
+      bindApprovalRowActions();
+    };
+    const bindApprovalRowActions = () => host.querySelectorAll('[data-approval-row-reject]').forEach(button => {
+      button.onclick = () => {
+        const row = approvalSourceRows.find(item => item.employeeNo === button.dataset.approvalRowReject);
+        if (!row || !confirm(`确认驳回${row.name}的调薪申请至上一步？`)) return;
+        row.currentStatus = '未到达';
+        filterRows();
+      };
+    });
+    host.querySelector('[data-approval-search]').onclick = filterRows;
+    host.querySelector('[data-approval-reset]').onclick = () => { host.querySelectorAll('[data-approval-filter]').forEach(input => { input.value = ''; }); filterRows(); };
+    const finishApproval = action => {
+      if (!confirm(`确认${action}当前批量调薪审批？`)) return;
+      handledNotices.add(approvalNoticeIndex);
+      showTodo();
+    };
+    host.querySelector('[data-approval-reject-all]').onclick = () => finishApproval('驳回上一步');
+    host.querySelector('[data-approval-pass]').onclick = () => finishApproval('通过');
+    bindApprovalRowActions();
+  };
+  const openBatchApproval = index => {
+    approvalNoticeIndex = index;
+    const host = document.querySelector('.adjustment-subview[data-adjustment-view="batch"]');
+    if (!host) return;
+    if (!approvalSourceRows.length) {
+      const sourceButton = document.querySelector('[data-view-record="batch-1"]');
+      sourceButton?.click();
+      readSourceRows();
+    }
+    document.querySelectorAll('.view').forEach(view => view.classList.toggle('active', view.id === 'adjustment'));
+    document.querySelectorAll('.tab,.menu-item[data-view]').forEach(item => item.classList.toggle('active', item.dataset.view === 'adjustment'));
+    document.querySelector('#pageName').textContent = '批量调薪审批处理';
+    const tabs = document.querySelector('.adjustment-tabs');
+    if (tabs) tabs.hidden = true;
+    document.querySelectorAll('[data-adjustment-view]').forEach(view => view.classList.toggle('active', view.dataset.adjustmentView === 'batch'));
+    renderBatchApproval();
+    content.scrollTop = 0;
+  };
+  document.querySelector('.menu-item[data-view="adjustment"]')?.addEventListener('click', () => {
+    const tabs = document.querySelector('.adjustment-tabs');
+    if (tabs) tabs.hidden = false;
+  });
+  window.openBatchApproval = openBatchApproval;
+  window.showApprovalTodo = showTodo;
+  showTodoNoticeList();
+})();
+</script>
+<script>
+(() => {
+  const activityRows = document.getElementById('activityRows');
+  if (!activityRows) return;
+  const activityPageSize = 20;
+  const activityTemplates = [
+    ['FBU捷克发薪方案2026/04/01–2026/04/30','FBU捷克发薪方案','捷克区','2026/04/01','2026/04/30','2026/04',1,'每日发薪/次'],
+    ['百分比自测2024/01/14–2024/01/20','百分比自测','美东区','2024/01/14','2024/01/20','2024/01',1,'每周/次'],
+    ['百分比活动','百分比方案','美东区','2024/10/01','2024/10/31','2024/10',1,'每日发薪/次'],
+    ['百分比自测2024/01/07–2024/01/13','百分比自测','美东区','2024/01/07','2024/01/13','2024/01',1,'每周/次'],
+    ['WRP英国区发薪活动1','WRP英国发薪方案1','英国区','2024/09/29','2024/10/12','2024/09',2,'每两周/次'],
+    ['测试发薪3月','419发薪方案','美东区','2023/03/01','2023/03/31','2024/03',0,'每日发薪/次'],
+    ['419测试','测试418','美东区','2023/03/05','2023/03/18','2024/03',0,'每两周/次'],
+    ['测试考勤系数引用发薪活动','帅总','美东区','2023/12/01','2023/12/31','2024/04',0,'每日发薪/次']
+  ];
+  const activityRecords = Array.from({length:47}, (_, index) => {
+    const source = activityTemplates[index % activityTemplates.length];
+    const cycleStart = source[3].replaceAll('/','-');
+    const cycleEnd = source[4].replaceAll('/','-');
+    const status = index === 0 ? '未提交' : index === 1 ? '审批中' : index === 2 ? '已驳回' : index === 3 ? '已撤回' : '已完成审批';
+    return {id:index + 1,title:source[0],plan:source[1],region:source[2],start:cycleStart,end:cycleEnd,month:source[5],published:source[6],frequency:source[7],status};
+  });
+  let filtered = [...activityRecords];
+  let page = 1;
+  const planInput = document.getElementById('activityPlan');
+  const nameInput = document.getElementById('activityName');
+  const regionInput = document.getElementById('activityRegion');
+  const startInput = document.getElementById('activityStart');
+  const endInput = document.getElementById('activityEnd');
+  const monthInput = document.getElementById('activityMonth');
+  const statusInput = document.getElementById('activityStatus');
+  const dateInRange = (value, start, end) => (!start || value >= start) && (!end || value <= end);
+  const activityIcons = {
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16-.7 4.7L8 20l10.8-10.8a2.2 2.2 0 0 0 0-3.1l-.9-.9a2.2 2.2 0 0 0-3.1 0L4 16Z"/><path d="m13.7 6.3 4 4"/></svg>',
+    delete: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7l1-3h4l1 3"/></svg>',
+    log: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>'
+  };
+  const activityAction = (icon, label, action, danger = false) => `<button class="payroll-activity-action${danger ? ' danger' : ''}" type="button" title="${label}" aria-label="${label}" data-activity-action="${action}">${activityIcons[icon]}</button>`;
+  const activityOperations = record => {
+    if (record.status === '未提交') return activityAction('edit', '编辑', 'edit') + activityAction('delete', '删除', 'delete', true) + activityAction('log', '日志', 'log');
+    if (['已撤回', '审批中', '已驳回'].includes(record.status)) return activityAction('delete', '删除', 'delete', true) + activityAction('log', '日志', 'log');
+    return activityAction('log', '日志', 'log');
+  };
+  const render = () => {
+    const pages = Math.max(1, Math.ceil(filtered.length / activityPageSize));
+    page = Math.min(page, pages);
+    const start = (page - 1) * activityPageSize;
+    const visible = filtered.slice(start, start + activityPageSize);
+    activityRows.innerHTML = visible.length ? visible.map(record => `<tr><td class="payroll-activity-title"><button class="payroll-activity-title" type="button" data-activity-detail="${record.id}">${record.title}</button></td><td>${record.plan}</td><td>${record.region}</td><td>${record.start.replaceAll('-','/')} – ${record.end.replaceAll('-','/')}</td><td>${record.month}</td><td>${record.published}</td><td>${record.frequency}</td><td>${record.status}</td><td><div class="payroll-activity-actions">${activityOperations(record)}</div></td></tr>`).join('') : '<tr><td colspan="9" class="empty">暂无符合条件的数据</td></tr>';
+    document.getElementById('activityTotal').textContent = `共 ${filtered.length} 条`;
+    document.getElementById('activityPages').innerHTML = Array.from({length:pages}, (_, index) => `<button class="${index + 1 === page ? 'active' : ''}" type="button" data-activity-page="${index + 1}">${index + 1}</button>`).join('');
+    document.getElementById('activityPrev').disabled = page === 1;
+    document.getElementById('activityNext').disabled = page === pages;
+    activityRows.querySelectorAll('[data-activity-action]').forEach(button => button.onclick = () => {
+      const record = activityRecords.find(item => item.id === Number(button.closest('tr').querySelector('[data-activity-detail]')?.dataset.activityDetail));
+      const action = button.dataset.activityAction;
+      if (action === 'edit') alert(`编辑发薪活动：${record?.title || ''}功能暂未开放`);
+      if (action === 'delete') alert(`删除发薪活动：${record?.title || ''}功能暂未开放`);
+      if (action === 'log') alert('日志功能暂未开放');
+    });
+    activityRows.querySelectorAll('[data-activity-detail]').forEach(button => button.onclick = () => {
+      window.activePayrollActivity = activityRecords.find(record => record.id === Number(button.dataset.activityDetail)) || activityRecords[0];
+      window.switchView?.('payroll-activity-release-management');
+      window.renderPayrollRelease?.();
+    });
+    document.querySelectorAll('[data-activity-page]').forEach(button => button.onclick = () => { page = Number(button.dataset.activityPage); render(); });
+  };
+  document.getElementById('activitySearch').onclick = () => {
+    const plan = planInput.value.trim();
+    const name = nameInput.value.trim();
+    filtered = activityRecords.filter(record => (!plan || record.plan.includes(plan)) && (!name || record.title.includes(name)) && (!regionInput.value || record.region === regionInput.value) && dateInRange(record.start, startInput.value, endInput.value) && (!monthInput.value || record.month === monthInput.value) && (!statusInput.value || record.status === statusInput.value));
+    page = 1;
+    render();
+  };
+  document.getElementById('activityReset').onclick = () => {
+    document.querySelectorAll('#payroll-activity-management input').forEach(input => input.value = '');
+    regionInput.value = '';
+    statusInput.value = '';
+    filtered = [...activityRecords];
+    page = 1;
+    render();
+  };
+  document.getElementById('activityCreate').onclick = () => alert('新增发薪活动功能暂未开放');
+  document.getElementById('activityPrev').onclick = () => { if (page > 1) { page -= 1; render(); } };
+  document.getElementById('activityNext').onclick = () => { if (page < Math.ceil(filtered.length / activityPageSize)) { page += 1; render(); } };
+  document.getElementById('activityJump').onchange = event => {
+    const pages = Math.max(1, Math.ceil(filtered.length / activityPageSize));
+    const target = Number(event.target.value);
+    if (target >= 1 && target <= pages) page = target;
+    event.target.value = '';
+    render();
+  };
+  render();
+})();
+</script>
+<script>
+(() => {
+  const view = document.getElementById('payroll-activity-release-management');
+  if (!view) return;
+  const cards = document.getElementById('payrollReleaseCards');
+  const filter = document.getElementById('payrollReleaseFilter');
+  const toolbar = document.getElementById('payrollReleaseToolbar');
+  const rows = document.getElementById('payrollReleaseRows');
+  const total = document.getElementById('payrollReleaseTotal');
+  const prev = document.getElementById('payrollReleasePrev');
+  const next = document.getElementById('payrollReleaseNext');
+  const pages = document.getElementById('payrollReleasePages');
+  const previewMask = document.getElementById('payrollPreviewMask');
+  const previewDrawer = document.getElementById('payrollPreviewDrawer');
+  const previewClose = document.getElementById('payrollPreviewClose');
+  const previewDone = document.getElementById('payrollPreviewDone');
+  const previewEmployee = document.getElementById('payrollPreviewEmployee');
+  const previewSalary = document.getElementById('payrollPreviewSalary');
+  const pageSize = 20;
+  const cardDefinitions = [
+    {key:'all', label:'全部人员'},
+    {key:'unread', label:'未读'},
+    {key:'unconfirmed', label:'未确认'},
+    {key:'unpublished', label:'未发布'},
+    {key:'failed', label:'发布失败'}
+  ];
+  const releaseRecords = [
+    {name:'胡家园', employeeNo:'zt9219501', status:'在职', department:'简亭', publish:'未发布', view:'--', confirm:'--', email:''},
+    {name:'朗荵', employeeNo:'zt9219502', status:'在职', department:'财务部', publish:'已发布', view:'已读', confirm:'已确认', email:''},
+    {name:'尔朱勒栋', employeeNo:'zt9219503', status:'离职', department:'财务部', publish:'发布失败', view:'--', confirm:'--', email:'pxce2@pxcs.com'},
+    {name:'个税培训测试', employeeNo:'zt9219504', status:'在职', department:'人力资源部', publish:'未发布', view:'--', confirm:'--', email:''},
+    {name:'周栋241', employeeNo:'zt9219505', status:'在职', department:'运营部', publish:'未发布', view:'--', confirm:'--', email:''},
+    {name:'肖伟伟', employeeNo:'zt9219506', status:'在职', department:'HQU技术部', publish:'已发布', view:'未读', confirm:'已确认', email:''},
+    {name:'谭雨薇', employeeNo:'zt9219507', status:'在职', department:'财务部', publish:'已发布', view:'未读', confirm:'未确认', email:''},
+    {name:'邓帅', employeeNo:'zt9219508', status:'离职', department:'运营部', publish:'未发布', view:'--', confirm:'--', email:'leave@example.com'},
+    {name:'陈科', employeeNo:'zt9219509', status:'在职', department:'FBU财务部', publish:'已发布', view:'已读', confirm:'未确认', email:''},
+    {name:'陈华辉', employeeNo:'zt9219510', status:'在职', department:'仓储事业部', publish:'已发布', view:'已读', confirm:'已确认', email:''},
+    {name:'王晓晨', employeeNo:'zt9219511', status:'在职', department:'研发部', publish:'已发布', view:'未读', confirm:'已确认', email:''},
+    {name:'李思远', employeeNo:'zt9219512', status:'在职', department:'市场部', publish:'已发布', view:'未读', confirm:'未确认', email:''},
+    {name:'赵婉宁', employeeNo:'zt9219513', status:'在职', department:'财务部', publish:'已发布', view:'未读', confirm:'未确认', email:''},
+    {name:'孙嘉禾', employeeNo:'zt9219514', status:'离职', department:'运营部', publish:'已发布', view:'未读', confirm:'已确认', email:'sun.jiahe@example.com'},
+    {name:'周子涵', employeeNo:'zt9219515', status:'在职', department:'人力资源部', publish:'已发布', view:'已读', confirm:'未确认', email:''}
+  ];
+  let activeCard = 'all';
+  let filtered = [...releaseRecords];
+  let page = 1;
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const downloadReleaseCsv = (filename, headers, dataRows) => {
+    const csvEscape = value => {
+      const text = String(value ?? '');
+      return /[",\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    };
+    const content = '\ufeff' + [headers, ...dataRows].map(row => row.map(csvEscape).join(',')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([content], {type:'text/csv;charset=utf-8'}));
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 500);
+  };
+  const cardRecords = key => {
+    if (key === 'unread') return releaseRecords.filter(record => record.publish === '已发布' && record.view === '未读');
+    if (key === 'unconfirmed') return releaseRecords.filter(record => record.publish === '已发布' && record.confirm === '未确认');
+    if (key === 'unpublished') return releaseRecords.filter(record => record.publish === '未发布');
+    if (key === 'failed') return releaseRecords.filter(record => record.publish === '发布失败');
+    return releaseRecords;
+  };
+  const statusClass = status => status === '已发布' ? 'published' : status === '发布失败' ? 'failed' : 'unpublished';
+  const fieldsForCard = key => {
+    if (key === 'all') return [
+      ['员工', 'text', 'releaseEmployee'],
+      ['人员状态', 'select', 'releasePersonStatus', ['全部','在职','离职']],
+      ['发布状态', 'select', 'releasePublishStatus', ['全部','未发布','已发布','发布失败']],
+      ['查看状态', 'select', 'releaseViewStatus', ['全部','未读','已读']],
+      ['确认状态', 'select', 'releaseConfirmStatus', ['全部','未确认','已确认']]
+    ];
+    if (key === 'unread') return [
+      ['员工', 'text', 'releaseEmployee'],
+      ['人员状态', 'select', 'releasePersonStatus', ['全部','在职','离职']]
+    ];
+    if (key === 'unconfirmed') return [
+      ['员工', 'text', 'releaseEmployee'],
+      ['人员状态', 'select', 'releasePersonStatus', ['全部','在职','离职']]
+    ];
+    return [
+      ['员工', 'text', 'releaseEmployee'],
+      ['人员状态', 'select', 'releasePersonStatus', ['全部','在职','离职']]
+    ];
+  };
+  const renderCards = () => {
+    cards.innerHTML = cardDefinitions.map(card => `<button class="payroll-release-card ${activeCard === card.key ? 'active' : ''}" type="button" data-release-card="${card.key}"><span class="payroll-release-card-label">${card.label}</span><b class="payroll-release-card-count">${cardRecords(card.key).length}</b></button>`).join('');
+    cards.querySelectorAll('[data-release-card]').forEach(button => button.onclick = () => {
+      activeCard = button.dataset.releaseCard;
+      page = 1;
+      render();
+    });
+  };
+  const renderFilter = () => {
+    const fields = fieldsForCard(activeCard);
+    filter.innerHTML = `<div class="payroll-release-filter-grid ${fields.length === 2 ? 'fields-2' : 'fields-5'}">${fields.map(([label, type, id, options]) => type === 'text' ? `<label><span class="field-label">${label}</span><input id="${id}" placeholder="请输入"></label>` : `<label><span class="field-label">${label}</span><select id="${id}">${options.map(option => `<option value="${option === '全部' ? '' : option}">${option}</option>`).join('')}</select></label>`).join('')}<div class="payroll-release-filter-actions"><button class="primary" id="releaseSearch" type="button">查询</button><button id="releaseReset" type="button">重置</button></div></div>`;
+    document.getElementById('releaseSearch').onclick = applyFilter;
+    document.getElementById('releaseReset').onclick = () => {
+      filter.querySelectorAll('input').forEach(input => input.value = '');
+      filter.querySelectorAll('select').forEach(select => select.value = '');
+      filtered = cardRecords(activeCard);
+      page = 1;
+      renderTable();
+    };
+  };
+  const renderToolbar = () => {
+    const showPublish = ['all','unpublished','failed'].includes(activeCard);
+    const showWithdraw = ['all','unread','unconfirmed'].includes(activeCard);
+    toolbar.innerHTML = `${activeCard === 'all' ? '<button type="button" data-release-download-cost>下载成本中心表（国内）</button>' : ''}${showPublish ? '<button class="primary" type="button" data-release-bulk="publish">立即发布</button>' : ''}${showWithdraw ? '<button type="button" data-release-bulk="withdraw">撤回</button>' : ''}`;
+    toolbar.querySelector('[data-release-download-cost]')?.addEventListener('click', () => {
+      downloadReleaseCsv(
+        '成本中心表（国内）.csv',
+        ['员工', '工号', '人员状态', '部门', '邮箱', '发布状态', '查看状态', '确认状态'],
+        cardRecords('all').map(record => [record.name, record.employeeNo, record.status, record.department, record.email || '--', record.publish, record.view, record.confirm])
+      );
+    });
+    toolbar.querySelectorAll('[data-release-bulk]').forEach(button => button.onclick = () => {
+      const action = button.dataset.releaseBulk;
+      const message = action === 'publish'
+        ? '已选中全部员工，将给其中未发布和发布失败的员工发工资条'
+        : '已选中全部员工，将撤回其中已发布员工的工资条';
+      showReleaseConfirm(message, () => {
+        cardRecords(activeCard).forEach(record => {
+          if (action === 'publish' && ['未发布','发布失败'].includes(record.publish)) { record.publish = '已发布'; record.view = '未读'; record.confirm = '未确认'; }
+          if (action === 'withdraw' && record.publish === '已发布') { record.publish = '未发布'; record.view = '--'; record.confirm = '--'; }
+        });
+        render();
+      });
+    });
+  };
+  const applyFilter = () => {
+    const employee = document.getElementById('releaseEmployee')?.value.trim() || '';
+    const personStatus = document.getElementById('releasePersonStatus')?.value || '';
+    const publishStatus = document.getElementById('releasePublishStatus')?.value || '';
+    const viewStatus = document.getElementById('releaseViewStatus')?.value || '';
+    const confirmStatus = document.getElementById('releaseConfirmStatus')?.value || '';
+    filtered = cardRecords(activeCard).filter(record => (!employee || record.name.includes(employee)) && (!personStatus || record.status === personStatus) && (!publishStatus || record.publish === publishStatus) && (!viewStatus || record.view === viewStatus) && (!confirmStatus || record.confirm === confirmStatus));
+    page = 1;
+    renderTable();
+  };
+  const rowActions = record => {
+    const preview = '<button class="payroll-release-action" type="button" data-release-action="preview">预览</button>';
+    if (record.publish === '已发布') return `<button class="payroll-release-action danger" type="button" data-release-action="withdraw">撤回</button>${preview}`;
+    return `<button class="payroll-release-action" type="button" data-release-action="publish">发布</button>${preview}`;
+  };
+  const showReleaseConfirm = (message, onConfirm) => {
+    const body = `<div class="payroll-release-confirm-content"><span class="payroll-release-confirm-icon">!</span>${message ? `<p>${esc(message)}</p>` : ''}</div>`;
+    const mask = document.createElement('div');
+    mask.className = 'payroll-release-confirm-mask';
+    mask.innerHTML = `<section class="payroll-release-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="payrollReleaseConfirmTitle"><header><h2 id="payrollReleaseConfirmTitle">是否要执行此操作</h2></header><div class="payroll-release-confirm-body">${body}</div><footer><button type="button" data-release-confirm-cancel>否</button><button class="primary" type="button" data-release-confirm>是</button></footer></section>`;
+    document.body.append(mask);
+    const close = () => {
+      mask.remove();
+      document.removeEventListener('keydown', onKeyDown);
+    };
+    const onKeyDown = event => { if (event.key === 'Escape') close(); };
+    mask.addEventListener('click', event => { if (event.target === mask) close(); });
+    mask.querySelector('[data-release-confirm-cancel]').onclick = close;
+    mask.querySelector('[data-release-confirm]').onclick = () => { close(); onConfirm(); };
+    document.addEventListener('keydown', onKeyDown);
+    mask.querySelector('[data-release-confirm-cancel]').focus();
+  };
+  const previewSalaryMap = {
+    '胡家园':23711,'朗荵':58611,'尔朱勒栋':18507,'个税培训测试':42100,'周栋241':40544,
+    '肖伟伟':36800,'谭雨薇':31220,'邓帅':28600,'陈科':26900,'陈华辉':22500
+  };
+  const previewAmount = record => previewSalaryMap[record.name] || (21000 + record.name.length * 1375);
+  const previewField = (label, value) => `<div class="payroll-preview-field"><span class="payroll-preview-label">${esc(label)}</span><span class="payroll-preview-value" title="${esc(value)}">${esc(value)}</span></div>`;
+  const openPreview = record => {
+    const wageRecord = ['', '', previewAmount(record)];
+    previewEmployee.innerHTML = [
+      ['员工', record.name],
+      ['工号', record.employeeNo],
+      ['人员状态', record.status],
+      ['部门', record.department]
+    ].map(([label, value]) => previewField(label, value)).join('');
+    previewSalary.innerHTML = wageItems(wageRecord).map(([label, value]) => {
+      const amount = Number(value);
+      const formatted = `${amount < 0 ? '-' : ''}${Math.abs(amount).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+      const tone = amount < 0 ? ' negative' : amount === 0 ? ' zero' : '';
+      return `<div class="payroll-preview-field"><span class="payroll-preview-label">${esc(label)}</span><span class="payroll-preview-value${tone}">${formatted}</span></div>`;
+    }).join('');
+    previewMask.hidden = false;
+    previewDrawer.hidden = false;
+    previewDrawer.setAttribute('aria-hidden', 'false');
+    previewClose.focus();
+  };
+  const closePreview = () => {
+    previewMask.hidden = true;
+    previewDrawer.hidden = true;
+    previewDrawer.setAttribute('aria-hidden', 'true');
+  };
+  const renderTable = () => {
+    const pagesCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+    page = Math.min(page, pagesCount);
+    const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+    rows.innerHTML = visible.length ? visible.map(record => `<tr><td><input type="checkbox" data-release-select="${esc(record.employeeNo)}" aria-label="选择${esc(record.name)}"></td><td>${esc(record.name)}</td><td>${esc(record.employeeNo)}</td><td>${esc(record.status)}</td><td>${esc(record.department)}</td><td><span class="status payroll-release-status ${statusClass(record.publish)}">${esc(record.publish)}</span></td><td>${esc(record.email || '--')}</td><td>${esc(record.view)}</td><td>${esc(record.confirm)}</td><td>${rowActions(record)}</td></tr>`).join('') : '<tr><td colspan="10" class="empty">暂无符合条件的数据</td></tr>';
+    total.textContent = `共 ${filtered.length} 条`;
+    pages.innerHTML = `<button class="active" type="button">${page}</button>`;
+    prev.disabled = page === 1;
+    next.disabled = page === pagesCount;
+    const selectAll = view.querySelector('[data-release-select-all]');
+    if (selectAll) {
+      selectAll.checked = false;
+      selectAll.indeterminate = false;
+      selectAll.onchange = () => rows.querySelectorAll('[data-release-select]').forEach(input => { input.checked = selectAll.checked; });
+      rows.querySelectorAll('[data-release-select]').forEach(input => input.onchange = () => {
+        const visibleInputs = [...rows.querySelectorAll('[data-release-select]')];
+        selectAll.checked = visibleInputs.length > 0 && visibleInputs.every(item => item.checked);
+        selectAll.indeterminate = visibleInputs.some(item => item.checked) && !selectAll.checked;
+      });
+    }
+    rows.querySelectorAll('[data-release-action]').forEach(button => button.onclick = () => {
+      const row = button.closest('tr');
+      const record = visible[[...rows.children].indexOf(row)];
+      const action = button.dataset.releaseAction;
+      if (action === 'preview') return openPreview(record);
+      const message = action === 'publish'
+        ? '确定要发布该员工的工资条吗？'
+        : '确定要撤回该员工的工资条吗？';
+      showReleaseConfirm(message, () => {
+        if (action === 'publish') { record.publish = '已发布'; record.view = '未读'; record.confirm = '未确认'; }
+        if (action === 'withdraw') { record.publish = '未发布'; record.view = '--'; record.confirm = '--'; }
+        render();
+      });
+    });
+  };
+  const render = () => {
+    renderCards();
+    renderFilter();
+    renderToolbar();
+    filtered = cardRecords(activeCard);
+    renderTable();
+  };
+  prev.onclick = () => { if (page > 1) { page -= 1; renderTable(); } };
+  next.onclick = () => { if (page < Math.ceil(filtered.length / pageSize)) { page += 1; renderTable(); } };
+  document.getElementById('payrollReleaseBack').onclick = () => window.switchView?.('payroll-activity-management');
+  previewMask.onclick = closePreview;
+  previewClose.onclick = closePreview;
+  previewDone.onclick = closePreview;
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !previewDrawer.hidden) closePreview();
+  });
+  document.getElementById('payrollReleaseTitle').textContent = '捷克区 2026/04/01 - 2026/04/30 发薪活动';
+  window.renderPayrollRelease = render;
+  render();
+})();
+</script><style>
+.batch-confirm-content{display:flex;align-items:flex-start;gap:14px;padding:4px 2px}.batch-confirm-icon{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border-radius:50%;color:#fff;background:#f5a623;font-size:22px;font-weight:700}.batch-confirm-title{margin:0 0 8px;color:#273142;font-size:16px;font-weight:600}.batch-confirm-copy{margin:0;color:#596579;line-height:1.7}.batch-confirm-copy strong{color:#273142;font-weight:600}.batch-confirm-count{display:block;margin-top:6px;color:#8993a4;font-size:12px;line-height:1.5}.batch-transfer-modal{width:min(620px,calc(100vw - 48px))}.batch-transfer-modal .modal-head{background:#f2f7ff}.batch-transfer-targets{padding-bottom:16px;border-bottom:1px solid var(--line)}.batch-transfer-label{display:block;margin-bottom:8px;color:#596579;font-size:12px}.batch-transfer-tags{display:flex;flex-wrap:wrap;gap:8px}.batch-transfer-tag{padding:5px 9px;border:1px solid #d7e5ff;border-radius:4px;color:#376fd1;background:#f5f9ff;font-size:12px}.batch-transfer-field{display:block;margin-top:16px}.batch-transfer-field select{height:auto;min-height:76px;padding:7px 10px}.batch-transfer-field textarea{min-height:106px}.batch-transfer-counter{display:block;margin-top:5px;color:#8993a4;font-size:12px;text-align:right}.batch-transfer-modal .required:before{content:"*";display:inline-block;padding-right:3px;color:var(--danger)}
+</style>
+<style>
+.payroll-preview-mask{position:fixed;z-index:30;inset:0;background:rgba(24,39,64,.28)}
+.payroll-preview-drawer{position:fixed;z-index:31;top:0;right:0;bottom:0;width:min(520px,calc(100vw - 24px));display:flex;flex-direction:column;overflow:hidden;background:#fff;box-shadow:-12px 0 32px rgba(29,43,67,.16)}
+.payroll-preview-head{display:flex;align-items:center;justify-content:space-between;min-height:58px;padding:0 20px;border-bottom:1px solid var(--line);background:#fff}
+.payroll-preview-head h2{margin:0;color:#273142;font-size:17px;font-weight:600}
+.payroll-preview-body{min-height:0;overflow-y:auto;padding:18px 20px 24px;background:#f7f9fc}
+.payroll-preview-section{margin-bottom:16px;padding:16px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.payroll-preview-section:last-child{margin-bottom:0}
+.payroll-preview-section h3{margin:0 0 14px;color:#3d4656;font-size:14px;font-weight:600}
+.payroll-preview-employee-grid,.payroll-preview-salary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.payroll-preview-field{min-width:0;min-height:64px;padding:10px 0;border-bottom:1px solid #edf0f5}
+.payroll-preview-field:nth-last-child(-n+2){border-bottom:0}
+.payroll-preview-label{display:block;margin-bottom:8px;color:#8993a4;font-size:12px}
+.payroll-preview-value{display:block;overflow:hidden;color:#3d4656;font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.payroll-preview-salary-grid{column-gap:22px}
+.payroll-preview-salary-grid .payroll-preview-field{min-height:76px}
+.payroll-preview-salary-grid .payroll-preview-value{font-size:14px;font-weight:500}
+.payroll-preview-salary-grid .payroll-preview-value.negative{color:#e86963}
+.payroll-preview-salary-grid .payroll-preview-value.zero{color:#aab4c2}
+.payroll-preview-foot{display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--line);background:#fff}
+@media(max-width:560px){.payroll-preview-drawer{width:100%}.payroll-preview-employee-grid,.payroll-preview-salary-grid{grid-template-columns:1fr}.payroll-preview-field:nth-last-child(-n+2){border-bottom:1px solid #edf0f5}.payroll-preview-field:last-child{border-bottom:0}}
+.payroll-release-confirm-mask{position:fixed;z-index:60;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(24,39,64,.18)}
+.payroll-release-confirm-modal{width:min(360px,calc(100vw - 32px));overflow:hidden;border-radius:5px;background:#fff;box-shadow:0 8px 26px rgba(29,43,67,.18)}
+.payroll-release-confirm-modal header{padding:14px 16px 6px}
+.payroll-release-confirm-modal header h2{margin:0;color:#273142;font-size:14px;font-weight:600}
+.payroll-release-confirm-modal .payroll-release-confirm-body{padding:0 16px 4px}
+.payroll-release-confirm-modal footer{display:flex;justify-content:flex-end;gap:8px;padding:8px 16px 14px}
+.payroll-release-confirm-modal footer button{min-width:52px;height:28px;min-height:28px;padding:0 14px}
+.payroll-release-confirm-modal .modal-head{min-height:42px;padding:0 16px;border-bottom:0;font-size:14px;font-weight:600}
+.payroll-release-confirm-modal .modal-head .close{display:none}
+.payroll-release-confirm-modal .modal-body{padding:0 16px 4px}
+.payroll-release-confirm-content{display:flex;align-items:center;gap:8px;min-height:42px;color:#4d596c;font-size:13px;line-height:1.7}
+.payroll-release-confirm-content p{flex:1;margin:0}
+.payroll-release-confirm-icon{display:grid;width:18px;height:18px;flex:0 0 18px;place-items:center;margin-top:2px;border-radius:50%;color:#fff;background:#ff9800;font-size:12px;font-weight:700;line-height:1}
+.payroll-release-confirm-modal .modal-foot{gap:8px;padding:8px 16px 14px;border-top:0}
+.payroll-release-confirm-modal .modal-foot button{min-width:52px;height:28px;min-height:28px;padding:0 14px}
+</style>
+
+</body></html>
